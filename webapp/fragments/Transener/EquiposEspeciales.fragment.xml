@@ -1,0 +1,50 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+	<t:Table id="EquiposEspTable" rows="{EquiposEspeciales>/}" visibleRowCount="7" selectionMode="None" width="60%">
+		<t:extension>
+			<Bar design="Header">
+				<contentLeft>
+					<Title text="Equipos especiales" level="H3" />
+				</contentLeft>
+					<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportEquiposEspeciales"/>
+				</contentRight>
+			</Bar>
+		</t:extension>
+
+		<t:columns>
+			<t:Column sortProperty="Nemo" filterProperty="Nemo">
+				<t:label><Label text="NEMO" /></t:label>
+				<t:template><Text text="{EquiposEspeciales>Nemo}" /></t:template>
+			</t:Column>
+
+			<t:Column sortProperty="Codif" filterProperty="Codif">
+				<t:label><Label text="Tipo de Equipo" /></t:label>
+				<t:template><Text text="{EquiposEspeciales>Codif}" /></t:template>
+			</t:Column>
+
+			<t:Column sortProperty="Autom" filterProperty="Autom">
+				<t:label><Label text="Descripción Equipo" /></t:label>
+				<t:template><Text text="{EquiposEspeciales>Autom}" /></t:template>
+			</t:Column>
+
+			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
+				<t:label><Label text="Remuneración Mensual" /></t:label>
+				<t:template><Text text="{EquiposEspeciales>ValorMes}" /></t:template>
+			</t:Column>
+		</t:columns>
+	</t:Table>
+<HBox width="60%" justifyContent="End">
+		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
+			<Label text="Total Automatismos:" class="sapUiSmallMarginEnd" />
+		<Input value="{totales>/remNetaAuto}" editable="false"/>
+		</HBox>
+		
+	</HBox>
+
+</core:FragmentDefinition>

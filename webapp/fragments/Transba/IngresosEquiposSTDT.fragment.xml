@@ -1,0 +1,72 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+		<t:Table id="EquiposSTDTTable"  rows="{model>/data}" visibleRowCount="7" selectionMode="None">
+		<t:extension>
+		<Bar design="Header">
+			<contentLeft>
+				<Title text="Ingresos por Equipo STDT" level="H3" />
+			</contentLeft>
+		</Bar>
+	</t:extension>
+			<t:columns>
+				<t:Column>
+					<t:label><Label text="NEMO" /></t:label>
+					<t:template><Text text="{model>NEMO}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Tipo de Equipo" /></t:label>
+					<t:template><Text text="{model>TipoEquipo}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="BDE" /></t:label>
+					<t:template><Text text="{model>BDE}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="ID PAGOTRAN" /></t:label>
+					<t:template><Text text="{model>ID_PAGOTRAN}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Descripción Equipo" /></t:label>
+					<t:template><Text text="{model>DescripcionEquipo}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Magnitud" /></t:label>
+					<t:template><Text text="{model>Magnitud}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Tensión" /></t:label>
+					<t:template><Text text="{model>Tension}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Región" /></t:label>
+					<t:template><Text text="{model>Region}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Tiempo de Disp." /></t:label>
+					<t:template><Text text="{model>TiempoDisp}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Tiempo de Indis." /></t:label>
+					<t:template><Text text="{model>TiempoIndis}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Remuneración Bruta" /></t:label>
+					<t:template><Text text="{model>RemuneracionBruta}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Remuneración Neta" /></t:label>
+					<t:template><Text text="{model>RemuneracionNeta}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Pérdida de Remuneración" /></t:label>
+					<t:template><Text text="{model>PerdidaRemuneracion}" /></t:template>
+				</t:Column>
+			</t:columns>
+		</t:Table>
+
+</core:FragmentDefinition>

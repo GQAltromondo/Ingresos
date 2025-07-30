@@ -1,0 +1,39 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+	 <IconTabBar >
+            <items>
+                <IconTabFilter text="TRANSENER">
+                    <VBox >
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngresosEquipos" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspeciales" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.RemuneracionAdicEsp" type="XML"/>
+                    </VBox>
+                </IconTabFilter>
+                <IconTabFilter text="Dif. CAMMESA TRANSENER">
+                    <VBox >
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaIngEquipos" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaEquiposEsp" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaRemuneracionAdicEsp" type="XML"/>
+                    </VBox>
+                </IconTabFilter>
+                <IconTabFilter text="Resumen TRANSENER">
+                    <VBox >
+                        <HBox  class="sapUiSmallMarginBottom">
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngBrutoEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.PerdidaRemEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngresosNetosEmpresa" type="XML"/>
+                        </HBox>
+                        <HBox width="50%" >
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspecialesEmpresa" type="XML" />
+                        </HBox>
+                    </VBox>
+                </IconTabFilter>
+            </items>
+        </IconTabBar>
+
+</core:FragmentDefinition>

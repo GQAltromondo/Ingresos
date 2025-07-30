@@ -1,0 +1,38 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+		<t:Table id="DifCammesaRemuAdicEsp" rows="{model>/data}" visibleRowCount="1" selectionMode="None">
+        	<t:extension>
+		<Bar design="Header">
+			<contentLeft>
+				<Title text="Remuneracion adicional especiales" level="H3" />
+			</contentLeft>
+		</Bar>
+	</t:extension>
+			<t:columns>
+				<t:Column>
+					<t:label><Label text="NEMO" /></t:label>
+					<t:template><Text text="{model>NEMO}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Tipo de Equipo" /></t:label>
+					<t:template><Text text="{model>TipoEquipo}" /></t:template>
+				</t:Column>
+				<t:Column>
+					<t:label><Label text="Descripción Equipo" /></t:label>
+					<t:template><Text text="{model>DescripcionEquipo}" /></t:template>
+				</t:Column>
+				
+				<t:Column>
+					<t:label><Label text="Remuneración Mensual" /></t:label>
+					<t:template><Text text="{model>RemuneracionMensual}" /></t:template>
+				</t:Column>
+				
+			</t:columns>
+		</t:Table>
+
+</core:FragmentDefinition>

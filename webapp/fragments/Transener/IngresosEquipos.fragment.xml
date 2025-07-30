@@ -1,0 +1,179 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+	<t:Table id="EquiposTable" rows="{IngresosEquipos>/}" visibleRowCount="7" selectionMode="None">
+		<t:extension>
+			<Bar design="Header">
+				<contentLeft>
+					<Title text="Ingresos por Equipo" level="H3" />
+				</contentLeft>
+				<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportIngresosEquipos"/>
+				</contentRight>
+			</Bar>
+		</t:extension>
+		<t:columns>
+			<t:Column sortProperty="Nemo" filterProperty="Nemo">
+				<t:label>
+					<Label text="NEMO" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Nemo}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Tipoequipo" filterProperty="Tipoequipo">
+				<t:label>
+					<Label text="Tipo de Equipo" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Tipoequipo}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Bde" filterProperty="Bde">
+				<t:label>
+					<Label text="BDE" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Bde}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="IdPagotran" filterProperty="IdPagotran">
+				<t:label>
+					<Label text="ID PAGOTRAN" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>IdPagotran}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Tplnr" filterProperty="Tplnr">
+				<t:label>
+					<Label text="Equipo" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Codigoequipo}" />
+				</t:template>
+			</t:Column>
+			
+			<t:Column sortProperty="Descripcion" width="200px" filterProperty="Descripcion">
+				<t:label>
+					<Label text="Descripción Equipo" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Descripcion}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Magnitud" filterProperty="Magnitud">
+				<t:label>
+					<Label text="Magnitud" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Magnitud}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Tension" filterProperty="Tension">
+				<t:label>
+					<Label text="Tensión" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Tension}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Region" filterProperty="Region">
+				<t:label>
+					<Label text="Región" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Region}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="ValorCf" filterProperty="ValorCf">
+				<t:label>
+					<Label text="Valor Cuadro Tarifario" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>ValorCf}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="TiempoDisp" filterProperty="TiempoDisp">
+				<t:label>
+					<Label text="Tiempo de Disp." />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>TiempoDisp}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="TiempoIndisp" filterProperty="TiempoIndisp">
+				<t:label>
+					<Label text="Tiempo de Indis." />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>TiempoIndisp}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="RemBruta" filterProperty="RemBruta">
+				<t:label>
+					<Label text="Remuneración Bruta" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>RemBruta}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="RemNeta" filterProperty="RemNeta">
+				<t:label>
+					<Label text="Remuneración Neta" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>RemNeta}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Perdida" filterProperty="Perdida">
+				<t:label>
+					<Label text="Pérdida de Remuneración" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Perdida}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Premio" filterProperty="Premio">
+				<t:label>
+					<Label text="Premio" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Premio}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Cebe" filterProperty="Cbe">
+				<t:label>
+					<Label text="Cebe" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Cebe}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta">
+				<t:label>
+					<Label text="Cuenta" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Cuenta}" />
+				</t:template>
+			</t:Column>
+		</t:columns>
+	</t:Table>
+
+	<HBox width="100%" justifyContent="End">
+		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
+			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" />
+		<Input value="{totales>/remTotal}" editable="false"/>
+		</HBox>
+		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
+			<Label text="Monto Total del Premio:" class="sapUiSmallMarginEnd" />
+			<Input value="" change="calcularPremios"/>
+		</HBox>
+	</HBox>
+
+</core:FragmentDefinition>

@@ -1,0 +1,33 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core"
+	xmlns:u="sap.uxap"
+	xmlns:t="sap.ui.table">
+
+	 <IconTabBar >
+            <items>
+                <IconTabFilter text="TRANSBA">
+                    <VBox >
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.IngresosEquiposSTDT" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.IngresosEquiposTIBA" type="XML" class="sapUiSmallMarginBottom"/>
+
+                    </VBox>
+                </IconTabFilter>
+                <IconTabFilter text="Dif. CAMMESA TRANSBA">
+                    <VBox >
+                       <core:Fragment fragmentName="transener.ingresos.fragments.Transba.DifCammesaIngresosEquiposSTDT" type="XML" class="sapUiSmallMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.DifCammesaIngresosEquiposTIBA" type="XML" class="sapUiSmallMarginBottom"/>
+                    
+                    </VBox>
+                </IconTabFilter>
+                <IconTabFilter text="Resumen TRANSBA">
+                    <VBox >
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaSTDT" type="XML" class="sapUiMediumMarginBottom"/>
+                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaTIBA" type="XML"/>         
+                    </VBox>
+                </IconTabFilter>
+            </items>
+        </IconTabBar>
+
+</core:FragmentDefinition>

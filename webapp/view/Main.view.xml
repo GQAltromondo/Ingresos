@@ -1,0 +1,39 @@
+<mvc:View controllerName="transener.ingresos.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:t="sap.ui.table" displayBlock="true"
+    xmlns="sap.m" width="100%">
+    <Page id="page" title="{i18n>title}">
+        <content />
+
+        <Panel width="100%">
+            <HBox width="50%" justifyContent="Start" alignItems="End">
+                <VBox class="sapUiSmallMarginEnd">
+                    <Label text="Desde"/>
+                    <DatePicker value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
+                </VBox>
+                <VBox class="sapUiSmallMarginEnd">
+                    <Label text="Hasta"/>
+                    <DatePicker value="{viewModel>/fechaHasta}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
+                </VBox>
+
+                <VBox>
+                    <Button text="Buscar" press="loadData"/>
+                </VBox>
+            </HBox>
+        </Panel>
+        <VBox id="fragmentContainer" />
+        <!-- <core:Fragment fragmentName="transener.ingresos.fragments.Transener.FragmentTransener" type="XML" />
+           <core:Fragment fragmentName="transener.ingresos.fragments.Transba.FragmentTransba" type="XML" /> -->
+    <footer>
+      <Toolbar>
+        <content>
+       
+          <ToolbarSpacer />
+          <Text text="V{appCurrentInfo>/version}" />
+
+        </content>
+      </Toolbar>
+    </footer>
+    </Page>
+</mvc:View>

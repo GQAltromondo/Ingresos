@@ -1,0 +1,4 @@
+/* Enter your custom styles here */
+.sapUiMedia-Std-Desktop .sapUShellApplicationContainer.sapUShellApplicationContainerLimitedWidth{
+    width: 100% !important;
+}
