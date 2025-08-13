@@ -389,8 +389,8 @@ this.getVersion()
                     return;
                 }
             
-                const oTable = oView.byId("EquiposTable");
-                const oModel = ModelHelper.getModel(oView,"model");
+                // const oTable = oView.byId("EquiposTable");
+                const oModel = ModelHelper.getModel(oView,"IngresosEquipos");
                 const aData = oModel.getData();
             
             

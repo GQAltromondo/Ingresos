@@ -5,7 +5,7 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-		<t:Table id="EquiposTIBATable"  rows="{model>/data}" visibleRowCount="7" selectionMode="None">
+		<t:Table id="EquiposTIBATable"  rows="{TIBA>/}" visibleRowCount="7" selectionMode="None">
 		<t:extension>
 		<Bar design="Header">
 			<contentLeft>
@@ -16,55 +16,55 @@
 			<t:columns>
 				<t:Column>
 					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{model>NEMO}" /></t:template>
+					<t:template><Text text="{IngresosEquiposTIBA>Nemo}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Tipo de Equipo" /></t:label>
-					<t:template><Text text="{model>TipoEquipo}" /></t:template>
+					<t:template><Text text="{TIBA>TipoEquipo}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="BDE" /></t:label>
-					<t:template><Text text="{model>BDE}" /></t:template>
+					<t:template><Text text="{TIBA>Bde}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="ID PAGOTRAN" /></t:label>
-					<t:template><Text text="{model>ID_PAGOTRAN}" /></t:template>
+					<t:template><Text text="{TIBA>IdPagotran}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Descripción Equipo" /></t:label>
-					<t:template><Text text="{model>DescripcionEquipo}" /></t:template>
+					<t:template><Text text="{TIBA>Descripcion}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Magnitud" /></t:label>
-					<t:template><Text text="{model>Magnitud}" /></t:template>
+					<t:template><Text text="{TIBA>Magnitud}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Tensión" /></t:label>
-					<t:template><Text text="{model>Tension}" /></t:template>
+					<t:template><Text text="{TIBA>Tension}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Región" /></t:label>
-					<t:template><Text text="{model>Region}" /></t:template>
+					<t:template><Text text="{TIBA>Region}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Tiempo de Disp." /></t:label>
-					<t:template><Text text="{model>TiempoDisp}" /></t:template>
+					<t:template><Text text="{TIBA>TiempoDisp}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Tiempo de Indis." /></t:label>
-					<t:template><Text text="{model>TiempoIndis}" /></t:template>
+					<t:template><Text text="{TIBA>TiempoIndisp}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Remuneración Bruta" /></t:label>
-					<t:template><Text text="{model>RemuneracionBruta}" /></t:template>
+					<t:template><Text text="{TIBA>RemBruta}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Remuneración Neta" /></t:label>
-					<t:template><Text text="{model>RemuneracionNeta}" /></t:template>
+					<t:template><Text text="{TIBA>RemNeta}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Pérdida de Remuneración" /></t:label>
-					<t:template><Text text="{model>PerdidaRemuneracion}" /></t:template>
+					<t:template><Text text="{TIBA>Perdida}" /></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>
