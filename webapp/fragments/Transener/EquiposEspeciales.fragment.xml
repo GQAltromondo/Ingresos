@@ -35,14 +35,20 @@
 
 			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
 				<t:label><Label text="Remuneración Mensual" /></t:label>
-				<t:template><Text text="{EquiposEspeciales>ValorMes}" /></t:template>
+				<t:template>
+						<Text text="{path:'EquiposEspeciales>ValorMes',formatter:'.formatCurrency'}" />
+				
+				</t:template>
 			</t:Column>
 		</t:columns>
 	</t:Table>
 <HBox width="60%" justifyContent="End">
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
 			<Label text="Total Automatismos:" class="sapUiSmallMarginEnd" />
-		<Input value="{totales>/remNetaAuto}" editable="false"/>
+		<Input  
+		value="{path:'totales>/remNetaAuto',formatter:'.formatCurrency'}"
+		
+		editable="false"/>
 		</HBox>
 		
 	</HBox>

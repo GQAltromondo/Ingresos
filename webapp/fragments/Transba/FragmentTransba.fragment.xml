@@ -7,21 +7,21 @@
 
 	 <IconTabBar >
             <items>
-                <IconTabFilter text="TRANSBA">
+                <IconTabFilter text="Estimacion">
                     <VBox >
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.IngresosEquiposSTDT" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.IngresosEquiposTIBA" type="XML" class="sapUiSmallMarginBottom"/>
 
                     </VBox>
                 </IconTabFilter>
-                <IconTabFilter text="Dif. CAMMESA TRANSBA">
+                <IconTabFilter text="DET vs. Estim">
                     <VBox >
                        <core:Fragment fragmentName="transener.ingresos.fragments.Transba.DifCammesaIngresosEquiposSTDT" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.DifCammesaIngresosEquiposTIBA" type="XML" class="sapUiSmallMarginBottom"/>
                     
                     </VBox>
                 </IconTabFilter>
-                <IconTabFilter text="Resumen TRANSBA">
+                <IconTabFilter text="Resumen">
                     <VBox >
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaSTDT" type="XML" class="sapUiMediumMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaTIBA" type="XML"/>         

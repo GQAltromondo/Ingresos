@@ -19,7 +19,7 @@
 					<t:template><Text text="{IngresosEquipos>Nemo}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Tipo de Equipo" /></t:label>
+					<t:label><Label text="Tipo Eq." /></t:label>
 					<t:template><Text text="{IngresosEquipos>Tipoequipo}" /></t:template>
 				</t:Column>
 					<t:Column>
@@ -51,23 +51,23 @@
 					<t:template><Text text="{IngresosEquipos>Region}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Tiempo de Disp." /></t:label>
+					<t:label><Label text="Tiempo Disp." /></t:label>
 					<t:template><Text text="{IngresosEquipos>TiempoDisp}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Tiempo de Indis." /></t:label>
+					<t:label><Label text="Tiempo Indis." /></t:label>
 					<t:template><Text text="{IngresosEquipos>TiempoIndisp}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Remuneración Bruta" /></t:label>
+					<t:label><Label text="Remun. Bruta" /></t:label>
 					<t:template><Text text="{IngresosEquipos>RemBruta}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Remuneración Neta" /></t:label>
+					<t:label><Label text="Remun. Neta" /></t:label>
 					<t:template><Text text="{IngresosEquipos>RemNeta}" /></t:template>
 				</t:Column>
 				<t:Column>
-					<t:label><Label text="Pérdida de Remuneración" /></t:label>
+					<t:label><Label text="Pérd. Remun." /></t:label>
 					<t:template><Text text="{IngresosEquipos>Perdida}" /></t:template>
 				</t:Column>
 			</t:columns>

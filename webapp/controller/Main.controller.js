@@ -22,7 +22,7 @@ sap.ui.define([
 
 
                 this.loadSociety()
-this.getVersion()
+                this.getVersion()
 
             },
             getVersion: function () {
@@ -52,17 +52,17 @@ this.getVersion()
             loadData: async function () {
                 const oView = this.getView();
                 const oDataModel = this.getOwnerComponent().getModel();
-            
+
                 const oViewModel = oView.getModel("viewModel");
                 const sSociety = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
                 const sFechaDesde = oViewModel.getProperty("/fechaDesde");
                 const sFechaHasta = oViewModel.getProperty("/fechaHasta");
-            
+
                 // Formato fechas para filtro (si tu OData requiere formato ISO)
                 const oDateFormat = sap.ui.core.format.DateFormat.getDateTimeInstance({ pattern: "yyyy-MM-ddTHH:mm:ss" });
-            
+
                 const formatDate = (date) => date ? oDateFormat.format(new Date(date)) : null;
-            
+
                 const aFiltersIngresos = [
                     new sap.ui.model.Filter("Empresa", sap.ui.model.FilterOperator.EQ, sSociety)
                 ];
@@ -72,7 +72,7 @@ this.getVersion()
                 if (sFechaHasta) {
                     aFiltersIngresos.push(new sap.ui.model.Filter("Fechahasta", sap.ui.model.FilterOperator.LE, formatDate(sFechaHasta)));
                 }
-            
+
                 const aFiltersAutoSP = [
                     new sap.ui.model.Filter("Bukrs", sap.ui.model.FilterOperator.EQ, sSociety)
                 ];
@@ -82,10 +82,10 @@ this.getVersion()
                 if (sFechaHasta) {
                     aFiltersAutoSP.push(new sap.ui.model.Filter("Fechausohasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
                 }
-            
+
                 try {
                     sap.ui.core.BusyIndicator.show();
-            
+
                     // Promesas para las tres lecturas
                     const pIngresos = new Promise((resolve, reject) => {
                         oDataModel.read("/IngresosSet", {
@@ -94,15 +94,15 @@ this.getVersion()
                             error: reject
                         });
                     });
-            
+
                     const pCuadroTarifAuto = new Promise((resolve, reject) => {
-                        oDataModel.read("/CuadroTarifAutoSet", {
+                        oDataModel.read("/CuadroTarifAutoHistSet", {
                             filters: aFiltersAutoSP,
                             success: (oData) => resolve(oData.results),
                             error: reject
                         });
                     });
-            
+
                     const pCuadroTarifSP = new Promise((resolve, reject) => {
                         oDataModel.read("/CuadroTarifSPSet", {
                             filters: aFiltersAutoSP,
@@ -110,34 +110,34 @@ this.getVersion()
                             error: reject
                         });
                     });
-            
+
                     // Esperar todas las promesas
                     const [aIngresos, aAuto, aSP] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
-            
+
                     // Setear modelos
                     ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresos);
                     ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
                     ModelHelper.getModel(oView, "spModel").setData(aSP);
-            
+
                     // Calcular totales
                     const totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                     const totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
-            
+
                     // Obtener o crear modelo totales
                     let oTotalesModel = oView.getModel("totales");
                     if (!oTotalesModel) {
                         oTotalesModel = new sap.ui.model.json.JSONModel({});
                         oView.setModel(oTotalesModel, "totales");
                     }
-            
+
                     // Actualizar totales
                     const oTotalesData = oTotalesModel.getData();
                     oTotalesData.remNeta = totalRemNeta;
                     oTotalesData.remNetaAuto = totalRemNetaAuto;
                     oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto;
-            
+
                     oTotalesModel.setData(oTotalesData);
-            
+
                 } catch (error) {
                     sap.m.MessageBox.error("Ocurrió un error al cargar los datos.");
                     console.error(error);
@@ -145,7 +145,7 @@ this.getVersion()
                     sap.ui.core.BusyIndicator.hide();
                 }
             },
-            
+
 
 
             loadSociety: async function () {
@@ -172,10 +172,10 @@ this.getVersion()
                                 if (empresa == 999) {
                                     that.InitSociety();
                                 } else {
-                                    ModelHelper.getModel(that.getView(),"Empresa").setProperty("/selectedSociety", empresa)
+                                    ModelHelper.getModel(that.getView(), "Empresa").setProperty("/selectedSociety", empresa)
                                     that.society = empresa;
                                     that._loadFragmentForSociety()
-                                    
+
 
 
                                 }
@@ -268,10 +268,10 @@ this.getVersion()
                 var empresa = this.dialogSociety.getModel("Society").getData().Code;
 
                 if (empresa !== "" && typeof empresa !== "undefined") {
-                    
-                    ModelHelper.getModel(this.getView(),"Empresa").setProperty("/selectedSociety", empresa);
+
+                    ModelHelper.getModel(this.getView(), "Empresa").setProperty("/selectedSociety", empresa);
                     this._loadFragmentForSociety()
-                 
+
                     this.dialogSociety.close();
                 } else {
                     //TODO
@@ -290,7 +290,7 @@ this.getVersion()
                 }
             },
             _loadFragmentForSociety: function () {
-              const sSociety=  ModelHelper.getModel(this.getView(),"Empresa").getProperty("/selectedSociety");
+                const sSociety = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety");
                 const sFragmentName = sSociety === "100"
                     ? "transener.ingresos.fragments.Transener.FragmentTransener"
                     : sSociety === "300"
@@ -310,7 +310,7 @@ this.getVersion()
                 }
             },
             onExportIngresosEquipos: function () {
-                const oModel = ModelHelper.getModel(this.getView(),"IngresosEquipos");
+                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquipos");
                 const aData = oModel.getProperty("/");
 
                 if (!Array.isArray(aData) || aData.length === 0) {
@@ -321,6 +321,7 @@ this.getVersion()
                 const aColumns = [
                     { label: "NEMO", property: "Nemo", type: "string" },
                     { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
+                    { label: "Equipo", property: "Codigoequipo", type: "string" },
                     { label: "BDE", property: "Bde", type: "string" },
                     { label: "ID PAGOTRAN", property: "IdPagotran", type: "string" },
                     { label: "Descripción Equipo", property: "Descripcion", type: "string" },
@@ -350,7 +351,7 @@ this.getVersion()
                 oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
             },
             onExportEquiposEspeciales: function () {
-                const oModel = ModelHelper.getModel(this.getView(),"EquiposEspeciales");
+                const oModel = ModelHelper.getModel(this.getView(), "EquiposEspeciales");
                 const aData = oModel.getProperty("/");
 
                 if (!Array.isArray(aData) || aData.length === 0) {
@@ -363,7 +364,7 @@ this.getVersion()
                     { label: "Tipo de Equipo", property: "Codif", type: "string" },
                     { label: "Descripción Equipo", property: "Autom", type: "string" },
                     { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
-                   
+
                 ];
 
                 const oSpreadsheet = new sap.ui.export.Spreadsheet({
@@ -377,38 +378,98 @@ this.getVersion()
 
                 oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
             },
-        
+
             calcularPremios: function (oEvent) {
                 const oView = this.getView();
                 const sInput = oEvent.getSource().getValue();
-                
-              
+
+
                 const sPremioTotal = parseFloat(sInput.replace(/\./g, '').replace(',', '.'));
                 if (isNaN(sPremioTotal)) {
                     sap.m.MessageToast.show("El monto del premio no es válido.");
                     return;
                 }
-            
+
                 // const oTable = oView.byId("EquiposTable");
-                const oModel = ModelHelper.getModel(oView,"IngresosEquipos");
+                const oModel = ModelHelper.getModel(oView, "IngresosEquipos");
                 const aData = oModel.getData();
-            
-            
+
+
                 const totalRem = aData.reduce((acc, item) => {
                     const rem = parseFloat(item.RemNeta);
                     return acc + (isNaN(rem) ? 0 : rem);
                 }, 0);
-            
-           
+
+
                 aData.forEach(item => {
                     const rem = parseFloat(item.RemNeta);
                     const porcentaje = totalRem > 0 && !isNaN(rem) ? rem / totalRem : 0;
                     item.Premio = parseFloat((porcentaje * sPremioTotal).toFixed(2));
                 });
-            
-                oModel.refresh(); 
-            }          
 
+                oModel.refresh();
+            },
+           removeLeadingZeros: function (sValue) {
+    if (typeof sValue !== "string" || !sValue.trim()) {
+        return "";
+    }
+
+    // 1️⃣ Eliminar ceros iniciales
+    var result = sValue.replace(/^0+/, "");
+    if (result === "") {
+        return "";
+    }
+
+    // 2️⃣ Validar si es número
+    var num = Number(result);
+    if (isNaN(num)) {
+        return result; // Si no es numérico, devolver tal cual
+    }
+
+    // 3️⃣ Formatear con separador de miles
+    return num.toLocaleString("de-DE"); 
+    // "de-DE": punto como separador de miles, coma para decimales
+}
+
+            , formatCurrency: function (sValue) {
+                if (sValue === null || sValue === undefined || sValue === "") return "";
+
+                // Convertimos a string y limpiamos espacios
+                const raw = String(sValue).trim();
+                const sign = raw.startsWith("-") ? "-" : (raw.startsWith("+") ? "" : "");
+                let num = raw.replace(/^[-+]/, "").replace(/\s+/g, "");
+
+                // Detectar el separador decimal como el último "." o ","
+                const lastDot = num.lastIndexOf(".");
+                const lastComma = num.lastIndexOf(",");
+                let decSep = null;
+                if (lastDot !== -1 || lastComma !== -1) {
+                    decSep = (lastDot > lastComma) ? "." : ",";
+                }
+
+                let intPart = "";
+                let fracPart = "";
+
+                if (decSep) {
+                    const i = num.lastIndexOf(decSep);
+                    // Quitar posibles separadores de miles preexistentes en la parte entera
+                    intPart = num.slice(0, i).replace(/[.,\s]/g, "");
+                    // Dejar solo dígitos en la parte decimal
+                    fracPart = num.slice(i + 1).replace(/[^\d]/g, "");
+                } else {
+                    // Sin decimales, quitar separadores de miles si los hubiera
+                    intPart = num.replace(/[.,\s]/g, "");
+                }
+
+                if (intPart === "") intPart = "0";
+                if (!/^\d+$/.test(intPart) || (fracPart && !/^\d+$/.test(fracPart))) return "";
+
+                // Agrupar miles con punto
+                intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+                // Unir con coma si hay parte decimal
+                return sign + intPart + (fracPart ? "," + fracPart : "");
+            },
 
 
         });
