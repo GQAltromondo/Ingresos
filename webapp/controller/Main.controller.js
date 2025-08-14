@@ -409,29 +409,31 @@ sap.ui.define([
 
                 oModel.refresh();
             },
-           removeLeadingZeros: function (sValue) {
-    if (typeof sValue !== "string" || !sValue.trim()) {
-        return "";
-    }
+            removeLeadingZeros: function (sValue) {
+                if (typeof sValue !== "string" || !sValue.trim()) {
+                    return "";
+                }
 
-    // 1️⃣ Eliminar ceros iniciales
-    var result = sValue.replace(/^0+/, "");
-    if (result === "") {
-        return "";
-    }
 
-    // 2️⃣ Validar si es número
-    var num = Number(result);
-    if (isNaN(num)) {
-        return result; // Si no es numérico, devolver tal cual
-    }
+                var result = sValue.replace(/^0+/, "");
+                if (result === "") {
+                    return "";
+                }
 
-    // 3️⃣ Formatear con separador de miles
-    return num.toLocaleString("de-DE"); 
-    // "de-DE": punto como separador de miles, coma para decimales
-}
 
-            , formatCurrency: function (sValue) {
+                var num = Number(result);
+                if (isNaN(num)) {
+                    return result;
+                }
+
+
+                return num.toLocaleString("de-DE", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            },
+
+             formatCurrency: function (sValue) {
                 if (sValue === null || sValue === undefined || sValue === "") return "";
 
                 // Convertimos a string y limpiamos espacios
