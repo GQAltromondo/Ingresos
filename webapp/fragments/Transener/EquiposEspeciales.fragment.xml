@@ -36,11 +36,21 @@
 			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
 				<t:label><Label text="Remuneración Mensual" /></t:label>
 				<t:template>
+				<HBox alignItems="Center">
+				<Text text="$" class="sapUiTinyMarginEnd"/>
 						<Text text="{path:'EquiposEspeciales>ValorMes',formatter:'.formatCurrency'}" />
-				
+				</HBox>
 				</t:template>
 			</t:Column>
 		</t:columns>
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+				<t:label>
+					<Label text="Cuenta Ing. Bruto" />
+				</t:label>
+				<t:template>
+					<Text text="{EquiposEspeciales>CtaIngBruto}" />
+				</t:template>
+			</t:Column>
 	</t:Table>
 <HBox width="60%" justifyContent="End">
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">

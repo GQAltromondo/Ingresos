@@ -114,10 +114,26 @@ sap.ui.define([
                     // Esperar todas las promesas
                     const [aIngresos, aAuto, aSP] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
 
+                    if (sSociety === "300") {
+                        // Filtramos los que NO sean "TINDBABT"
+                        const aIngresosEquipos = aIngresos.filter(o => o.Nemo !== "TINDBABT");
+
+                        // Filtramos los que SÍ sean "TINDBABT"
+                        const aIngresosEquiposTIBA = aIngresos.filter(o => o.Nemo === "TINDBABT");
+                        ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresosEquipos);
+                        ModelHelper.getModel(oView, "IngresosEquiposTIBA").setData(aIngresosEquiposTIBA);
+                        ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
+                        ModelHelper.getModel(oView, "spModel").setData(aSP);
+                    }
+
+
+                    if (sSociety === "100") {
+                        ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresos);
+                        ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
+                        ModelHelper.getModel(oView, "spModel").setData(aSP);
+                    }
                     // Setear modelos
-                    ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresos);
-                    ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
-                    ModelHelper.getModel(oView, "spModel").setData(aSP);
+
 
                     // Calcular totales
                     const totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
@@ -309,8 +325,8 @@ sap.ui.define([
                     });
                 }
             },
-            onExportIngresosEquipos: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquipos");
+            onExportIngresosEquiposTIBA: function () {
+                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquiposTIBA");
                 const aData = oModel.getProperty("/");
 
                 if (!Array.isArray(aData) || aData.length === 0) {
@@ -318,6 +334,11 @@ sap.ui.define([
                     return;
                 }
 
+                // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
+                const aExportData = aData.map(item => ({
+                    ...item,
+                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : ""
+                }));
                 const aColumns = [
                     { label: "NEMO", property: "Nemo", type: "string" },
                     { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
@@ -325,6 +346,7 @@ sap.ui.define([
                     { label: "BDE", property: "Bde", type: "string" },
                     { label: "ID PAGOTRAN", property: "IdPagotran", type: "string" },
                     { label: "Descripción Equipo", property: "Descripcion", type: "string" },
+                    { label: "Conceptos", property: "Conceptos", type: "string" },
                     { label: "Magnitud", property: "Magnitud", type: "string" },
                     { label: "Tensión", property: "Tension", type: "string" },
                     { label: "Región", property: "Region", type: "string" },
@@ -336,20 +358,72 @@ sap.ui.define([
                     { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
                     { label: "Premio", property: "Premio", type: "number" },
                     { label: "Cebe", property: "Cebe", type: "number" },
-                    { label: "Cuenta", property: "Cuenta", type: "number" }
+                    { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
+                    { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
+                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" }
+
                 ];
 
                 const oSpreadsheet = new sap.ui.export.Spreadsheet({
                     workbook: {
                         columns: aColumns
                     },
-                    dataSource: aData,
-                    fileName: "IngresosPorEquipo.xlsx",
+                    dataSource: aExportData,
+                    fileName: "IngresosPorEquipoTIBA.xlsx",
                     worker: false
                 });
 
                 oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
             },
+            onExportIngresosEquipos: function () {
+                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquipos");
+                const aData = oModel.getProperty("/");
+
+                if (!Array.isArray(aData) || aData.length === 0) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
+
+                // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
+                const aExportData = aData.map(item => ({
+                    ...item,
+                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : ""
+                }));
+
+                const aColumns = [
+                    { label: "NEMO", property: "Nemo", type: "string" },
+                    { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
+                    { label: "Equipo", property: "Codigoequipo", type: "string" },
+                    { label: "BDE", property: "Bde", type: "string" },
+                    { label: "ID PAGOTRAN", property: "IdPagotran", type: "string" },
+                    { label: "Descripción Equipo", property: "Descripcion", type: "string" },
+                    { label: "Conceptos", property: "Conceptos", type: "string" },
+                    { label: "Magnitud", property: "Magnitud", type: "string" },
+                    { label: "Tensión", property: "Tension", type: "string" }, // ya viene limpio
+                    { label: "Región", property: "Region", type: "string" },
+                    { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
+                    { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
+                    { label: "Tiempo de Indis.", property: "TiempoIndis", type: "number" },
+                    { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
+                    { label: "Remuneración Neta", property: "RemNeta", type: "number" },
+                    { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
+                    { label: "Premio", property: "Premio", type: "number" },
+                    { label: "Cebe", property: "Cebe", type: "number" },
+                    { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
+                    { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
+                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" }
+                ];
+
+                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                    workbook: { columns: aColumns },
+                    dataSource: aExportData,   // 🔹 usar los datos preprocesados
+                    fileName: "IngresosPorEquipo.xlsx",
+                    worker: false
+                });
+
+                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+            }
+            ,
             onExportEquiposEspeciales: function () {
                 const oModel = ModelHelper.getModel(this.getView(), "EquiposEspeciales");
                 const aData = oModel.getProperty("/");
@@ -432,16 +506,24 @@ sap.ui.define([
                     maximumFractionDigits: 2
                 });
             },
+            removeTensionZeros: function (sValue) {
+                if (typeof sValue !== "string" || !sValue.trim()) {
+                    return "";
+                }
 
-             formatCurrency: function (sValue) {
+                // Quita los ceros al inicio
+                return sValue.replace(/^0+/, "");
+            },
+
+            formatCurrency: function (sValue) {
                 if (sValue === null || sValue === undefined || sValue === "") return "";
 
-                // Convertimos a string y limpiamos espacios
+
                 const raw = String(sValue).trim();
                 const sign = raw.startsWith("-") ? "-" : (raw.startsWith("+") ? "" : "");
                 let num = raw.replace(/^[-+]/, "").replace(/\s+/g, "");
 
-                // Detectar el separador decimal como el último "." o ","
+
                 const lastDot = num.lastIndexOf(".");
                 const lastComma = num.lastIndexOf(",");
                 let decSep = null;
@@ -454,22 +536,22 @@ sap.ui.define([
 
                 if (decSep) {
                     const i = num.lastIndexOf(decSep);
-                    // Quitar posibles separadores de miles preexistentes en la parte entera
+
                     intPart = num.slice(0, i).replace(/[.,\s]/g, "");
-                    // Dejar solo dígitos en la parte decimal
+
                     fracPart = num.slice(i + 1).replace(/[^\d]/g, "");
                 } else {
-                    // Sin decimales, quitar separadores de miles si los hubiera
+
                     intPart = num.replace(/[.,\s]/g, "");
                 }
 
                 if (intPart === "") intPart = "0";
                 if (!/^\d+$/.test(intPart) || (fracPart && !/^\d+$/.test(fracPart))) return "";
 
-                // Agrupar miles con punto
+
                 intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-                // Unir con coma si hay parte decimal
+
                 return sign + intPart + (fracPart ? "," + fracPart : "");
             },
 

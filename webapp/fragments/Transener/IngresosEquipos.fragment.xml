@@ -57,7 +57,7 @@
 					<Text text="{IngresosEquipos>Codigoequipo}" />
 				</t:template>
 			</t:Column>
-			
+
 			<t:Column sortProperty="Descripcion" width="240px" filterProperty="Descripcion">
 				<t:label>
 					<Label text="Descripción Equipo" />
@@ -66,12 +66,21 @@
 					<Text text="{IngresosEquipos>Descripcion}"/>
 				</t:template>
 			</t:Column>
+			<t:Column sortProperty="Conceptos" width="240px" filterProperty="Conceptos" visible="false">
+				<t:label>
+					<Label text="Conceptos" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Conceptos}"/>
+				</t:template>
+			</t:Column>
 			<t:Column sortProperty="Magnitud" filterProperty="Magnitud" width="150px">
 				<t:label>
 					<Label text="Magnitud" />
 				</t:label>
 				<t:template>
-					<Text text="{IngresosEquipos>Magnitud}" />
+				
+					<Text text="{path:'IngresosEquipos>Magnitud',formatter:'.formatCurrency'}" />
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Tension" filterProperty="Tension" width="150px">
@@ -79,7 +88,7 @@
 					<Label text="Tensión" />
 				</t:label>
 				<t:template>
-						<Text text="{path:'IngresosEquipos>Tension',formatter:'.removeLeadingZeros'}"  />
+					<Text text="{path:'IngresosEquipos>Tension',formatter:'.removeTensionZeros'}" />
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Region" filterProperty="Region" width="150px">
@@ -95,8 +104,10 @@
 					<Label text="Tarifa" />
 				</t:label>
 				<t:template>
-					
-					<Text text="{path:'IngresosEquipos>ValorCf',formatter:'.formatCurrency'}" />
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text text="{path:'IngresosEquipos>ValorCf',formatter:'.formatCurrency'}" />
+					</HBox>
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="TiempoDisp" filterProperty="TiempoDisp" width="150px">
@@ -104,7 +115,7 @@
 					<Label text="Tiempo Disp." />
 				</t:label>
 				<t:template>
-					<Text text="{path:'IngresosEquipos>TiempoDisp',formatter:'.removeLeadingZeros'}"  />
+					<Text text="{path:'IngresosEquipos>TiempoDisp',formatter:'.removeLeadingZeros'}" />
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="TiempoIndisp" filterProperty="TiempoIndisp" width="150px">
@@ -120,7 +131,10 @@
 					<Label text="Remun. Bruta" />
 				</t:label>
 				<t:template>
-					<Text text="{path:'IngresosEquipos>RemBruta',formatter:'.formatCurrency'}" />
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text text="{path:'IngresosEquipos>RemBruta',formatter:'.formatCurrency'}" />
+					</HBox>
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="RemNeta" filterProperty="RemNeta" width="150px">
@@ -128,7 +142,10 @@
 					<Label text="Remun. Neta" />
 				</t:label>
 				<t:template>
-					<Text text="{path:'IngresosEquipos>RemNeta',formatter:'.formatCurrency'}" />
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text text="{path:'IngresosEquipos>RemNeta',formatter:'.formatCurrency'}" />
+					</HBox>
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Perdida" filterProperty="Perdida" width="150px">
@@ -136,15 +153,22 @@
 					<Label text="Pérd. Remun" />
 				</t:label>
 				<t:template>
-					<Text text="{path:'IngresosEquipos>Perdida',formatter:'.formatCurrency'}" />
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text text="{path:'IngresosEquipos>Perdida',formatter:'.formatCurrency'}" />
+					</HBox>
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
 				<t:label>
+
 					<Label text="Premio" />
 				</t:label>
 				<t:template>
-				<Text text="{path:'IngresosEquipos>Premio',formatter:'.formatCurrency'}" />
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text text="{path:'IngresosEquipos>Premio',formatter:'.formatCurrency'}" />
+					</HBox>
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Cebe" filterProperty="Cbe" width="150px">
@@ -157,10 +181,28 @@
 			</t:Column>
 			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
 				<t:label>
-					<Label text="Cuenta" />
+					<Label text="Cuenta Ing. Bruto" />
 				</t:label>
 				<t:template>
-					<Text text="{IngresosEquipos>Cuenta}" />
+					<Text text="{IngresosEquipos>CtaIngBruto}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+				<t:label>
+					<Label text="Cuenta Perd. Remu." />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>CtaPerdRem}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+				<t:label>
+					<Label text="Cuenta Premio" />
+				</t:label>
+				<t:template>
+
+					<Text text="{IngresosEquipos>CtaPremio}" />
+
 				</t:template>
 			</t:Column>
 		</t:columns>
@@ -169,8 +211,8 @@
 	<HBox width="100%" justifyContent="End">
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
 			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" />
-		<Input  value="{path:'totales>/remTotal',formatter:'.formatCurrency'}"  editable="false"/>
-		<!-- <Input  value="{totales>/remTotal}"  editable="false"/>
+			<Input value="{path:'totales>/remTotal',formatter:'.formatCurrency'}" editable="false"/>
+			<!-- <Input value="{totales>/remTotal}" editable="false"/>
 			 -->
 		</HBox>
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
