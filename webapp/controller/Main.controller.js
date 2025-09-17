@@ -119,6 +119,11 @@ sap.ui.define([
 
                     // Esperar todas las promesas
                     const [aIngresos, aAuto, aSP] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
+                    let totalRemNeta = []
+                    let totalRemNetaAuto = []
+                    let totalAdicSp = []
+                    let totalSTDT = []
+                    let totalTIBA = []
 
                     if (sSociety === "300") {
                         // Filtramos los que NO sean "TINDBABT"
@@ -130,6 +135,12 @@ sap.ui.define([
                         ModelHelper.getModel(oView, "IngresosEquiposTIBA").setData(aIngresosEquiposTIBA);
                         ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
                         ModelHelper.getModel(oView, "spModel").setData(aSP);
+
+                        totalSTDT = aIngresosEquipos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
+                        totalTIBA = aIngresosEquiposTIBA.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
+                        totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
+                        totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
+                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
                     }
 
 
@@ -137,14 +148,12 @@ sap.ui.define([
                         ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresos);
                         ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
                         ModelHelper.getModel(oView, "spModel").setData(aSP);
+
+                        totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
+                        totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
+                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
                     }
-                    // Setear modelos
 
-
-                    // Calcular totales
-                    const totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
-                    const totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
-                    const totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
 
                     // Obtener o crear modelo totales
                     let oTotalesModel = oView.getModel("totales");
@@ -158,7 +167,13 @@ sap.ui.define([
                     oTotalesData.remNetaAdicSp = totalAdicSp;
                     oTotalesData.remNeta = totalRemNeta;
                     oTotalesData.remNetaAuto = totalRemNetaAuto;
-                    oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto + totalAdicSp;
+                    if (sSociety === "100") {
+                        oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto + totalAdicSp;
+                    } else {
+                        oTotalesData.remTotal = totalRemNeta 
+                    }
+                    oTotalesData.remTotalSTDT = totalSTDT;
+                    oTotalesData.remTotalTIBA = totalTIBA;
 
                     oTotalesModel.setData(oTotalesData);
 
@@ -361,7 +376,7 @@ sap.ui.define([
                     { label: "Región", property: "Region", type: "string" },
                     { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
                     { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
-                    { label: "Tiempo de Indis.", property: "TiempoIndis", type: "number" },
+                    { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "number" },
                     { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
                     { label: "Remuneración Neta", property: "RemNeta", type: "number" },
                     { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
@@ -530,7 +545,7 @@ sap.ui.define([
                 mIng.refresh(true);
                 if (mTiba) mTiba.refresh(true);
                 if (mEsp) mEsp.refresh(true);
-                if(mAdicEsp) mAdicEsp.refresh(true)
+                if (mAdicEsp) mAdicEsp.refresh(true)
             }
             ,
             removeLeadingZeros: function (sValue) {
@@ -629,8 +644,15 @@ sap.ui.define([
                 // ===== datos de origen =====
                 const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
                 const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                let aData = []
+                if (sociedad === "300") {
+                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
+                 aData = [...aTiba, ...aIngresos];
 
+                } else {
+                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                }
                 if (!aData.length) {
                     sap.m.MessageToast.show("No hay datos para exportar.");
                     return;
@@ -746,7 +768,7 @@ sap.ui.define([
                 });
 
                 if (!aValidItems.length) {
-                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y RemNeta > 0.");
+                    sap.m.MessageToast.show("No hay datos para calcular Perdidas.");
                     return;
                 }
 
@@ -844,7 +866,7 @@ sap.ui.define([
                 });
 
                 if (!aValidItems.length) {
-                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y Premio > 0.");
+                    sap.m.MessageToast.show("No hay datos para calcular Premios.");
                     return;
                 }
 
