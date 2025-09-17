@@ -221,13 +221,13 @@
 		</t:columns>
 		</t:Table>
 <HBox width="100%" justifyContent="End">
-<VBox >
+<VBox alignItems="Start" justifyContent="Start" class="sapUiSmallMarginEnd">
 <HBox alignItems="Center">
 			<Label text="Total Remuneraciones Neta Equipos:" class="sapUiSmallMarginEnd" width="250px"/>
 			<Input value="{path:'totales>/remTotalSTDT',formatter:'.formatCurrency'}" editable="false"/>
 			</HBox>
 		<HBox alignItems="Center">
-			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" />
+			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" width="250px" />
 		<Input  value="{path:'totales>/remTotal',formatter:'.formatCurrency'}"  editable="false"/>
 		<!-- <Input  value="{totales>/remTotal}"  editable="false"/>
 			 -->

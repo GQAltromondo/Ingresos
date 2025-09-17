@@ -514,10 +514,10 @@ sap.ui.define([
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
                 // === Base sólo con CheckPremio === true ===
-                const baseIng = aIng.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseTiba = aTiba.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseEsp = aEsp.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
-                const baseAdicEsp = aAdicEsp.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseIng = aIng.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseTiba = aTiba.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseEsp = aEsp.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseAdicEsp = aAdicEsp.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
 
                 const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
 
@@ -529,7 +529,7 @@ sap.ui.define([
                 // Asignar premio sólo a los chequeados. Opcional: poner 0 a los no chequeados.
                 const asignarPremio = (arr, getBase) => {
                     arr.forEach(it => {
-                        if (it.Codigoequipo != '2RAVL1') {
+                        if (it.CheckPremio === true) {
                             const base = toNumber(getBase(it));
                             const porcentaje = base / totalRem;
                             const valor = porcentaje * premioTotal;
