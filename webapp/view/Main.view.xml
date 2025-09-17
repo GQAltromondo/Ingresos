@@ -7,7 +7,8 @@
         <content />
 
         <Panel width="100%">
-            <HBox width="50%" justifyContent="Start" alignItems="End">
+            <HBox width="100%" justifyContent="SpaceBetween" >
+            <HBox width="100%" justifyContent="Start" alignItems="End" >
                 <VBox class="sapUiSmallMarginEnd">
                     <Label text="Desde"/>
                     <DatePicker value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
@@ -20,8 +21,32 @@
                 <VBox>
                     <Button text="Buscar" press="loadData"/>
                 </VBox>
+                </HBox>
+                <HBox width="100%" justifyContent="Start" alignItems="End">
+                <!-- <VBox class="sapUiLargeMarginBegin">
+                 <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento"/>
+                </VBox> -->
+                </HBox>
             </HBox>
+            <HBox ></HBox>
         </Panel>
+        <HBox justifyContent="End" class="background" >
+         <Button
+  text="{= ${viewModel>/editable} ? 'Guardar Cambios' : 'Modo Edición'}"
+  icon="{= ${viewModel>/editable} ? 'sap-icon://save' : 'sap-icon://edit'}"
+  type="Emphasized"
+  press=".onEditSavePress"
+  class="sapUiSmallMarginEnd"/>
+    <Button
+  text="Cerrar Edición"
+  icon="sap-icon://request"
+  type="Reject"
+  press=".onEditSavePress"
+  visible="{viewModel>/editable}"
+  class="sapUiSmallMarginEnd"/>
+
+           <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento" class="sapUiSmallMarginEnd"/>
+           </HBox>
         <VBox id="fragmentContainer" />
         <!-- <core:Fragment fragmentName="transener.ingresos.fragments.Transener.FragmentTransener" type="XML" />
            <core:Fragment fragmentName="transener.ingresos.fragments.Transba.FragmentTransba" type="XML" /> -->

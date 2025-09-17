@@ -17,24 +17,54 @@
 		<t:columns>
 			<t:Column sortProperty="Empresa" filterProperty="Empresa">
 				<t:label><Label text="NEMO" /></t:label>
-				<t:template><Text text="{spModel>Empresa}" /></t:template>
+				<t:template><Input value="{spModel>Empresa}"   editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 
 			<t:Column sortProperty="TipoEquipo" filterProperty="TipoEquipo">
 				<t:label><Label text="Tipo de Equipo" /></t:label>
-				<t:template><Text text="{spModel>TipoEquipo}" /></t:template>
+				<t:template><Input value="{spModel>TipoEquipo}"  editable="{viewModel>/editable}" /></t:template>
 			</t:Column>
 
 			<t:Column sortProperty="DescripcionEquipo" filterProperty="DescripcionEquipo">
 				<t:label><Label text="Descripción Equipo" /></t:label>
-				<t:template><Text text="{spModel>DescripcionEquipo}" /></t:template>
+				<t:template><Input value="{spModel>DescripcionEquipo}"  editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 
 			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
 				<t:label><Label text="Remuneración Mensual" /></t:label>
-				<t:template><Text text="{spModel>ValorMes}" /></t:template>
+				<t:template><Input value="{path:'spModel>ValorMes',formatter:'.formatCurrency'}"  editable="{viewModel>/editable}"/></t:template>
+			</t:Column>
+		
+				<t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
+				<t:label>
+
+					<Label text="Premio" />
+				</t:label>
+				<t:template>
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Input value="{path:'spModel>Premio',formatter:'.formatCurrency'}" />
+					</HBox>
+				</t:template>
+			</t:Column>
+				<t:Column sortProperty="Observacion" filterProperty="Observacion" width="150px">
+				<t:label>
+					<Label text="{i18n>Observ}" />
+				</t:label>
+				<t:template>
+					<Input value="{spModel>Observacion}"  editable="{viewModel>/editable}"/>
+				</t:template>
 			</t:Column>
 		</t:columns>
 	</t:Table>
-
+<HBox width="60%" justifyContent="End">
+		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
+			<Label text="Total RemAdic Especiales:" class="sapUiSmallMarginEnd" />
+		<Input  
+		value="{path:'totales>/remNetaAdicSp',formatter:'.formatCurrency'}"
+		
+		editable="false"/>
+		</HBox>
+		
+	</HBox>
 </core:FragmentDefinition>

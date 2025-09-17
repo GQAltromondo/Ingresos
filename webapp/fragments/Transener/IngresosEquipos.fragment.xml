@@ -171,7 +171,15 @@
 					</HBox>
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cebe" filterProperty="Cbe" width="150px">
+					<t:Column sortProperty="Observaciones" filterProperty="Observaciones" width="150px">
+				<t:label>
+					<Label text="Observaciones" />
+				</t:label>
+				<t:template>
+					<Input value="{IngresosEquipos>Observaciones}" editable="{viewModel>/editable}" />
+				</t:template>
+			</t:Column>
+			<t:Column sortProperty="Cebe" filterProperty="Cbe" width="150px" visible="false">
 				<t:label>
 					<Label text="Cebe" />
 				</t:label>
@@ -179,7 +187,7 @@
 					<Text text="{IngresosEquipos>Cebe}" />
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px" visible="false">
 				<t:label>
 					<Label text="Cuenta Ing. Bruto" />
 				</t:label>
@@ -187,7 +195,7 @@
 					<Text text="{IngresosEquipos>CtaIngBruto}" />
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px" visible="false">
 				<t:label>
 					<Label text="Cuenta Perd. Remu." />
 				</t:label>
@@ -195,7 +203,7 @@
 					<Text text="{IngresosEquipos>CtaPerdRem}" />
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px" visible="false">
 				<t:label>
 					<Label text="Cuenta Premio" />
 				</t:label>
@@ -205,16 +213,30 @@
 
 				</t:template>
 			</t:Column>
+			
+				<!-- <t:Column sortProperty="Observacion" filterProperty="Observacion" width="150px">
+				<t:label>
+					<Label text="{i18n>Observ}" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Observacion}" />
+				</t:template>
+			</t:Column> -->
 		</t:columns>
 	</t:Table>
 
 	<HBox width="100%" justifyContent="End">
-		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
-			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" />
+		<VBox alignItems="Start" justifyContent="Start" class="sapUiSmallMarginEnd">
+<HBox alignItems="Center">
+			<Label text="Total Remuneraciones Neta Equipos:" class="sapUiSmallMarginEnd" width="250px"/>
+			<Input value="{path:'totales>/remNeta',formatter:'.formatCurrency'}" editable="false"/>
+			</HBox>
+			<HBox alignItems="Center">
+			<Label text="Total Remuneraciones Neta:" class="sapUiSmallMarginEnd" width="250px" />
 			<Input value="{path:'totales>/remTotal',formatter:'.formatCurrency'}" editable="false"/>
-			<!-- <Input value="{totales>/remTotal}" editable="false"/>
-			 -->
-		</HBox>
+			</HBox>
+		
+		</VBox>
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
 			<Label text="Monto Total del Premio:" class="sapUiSmallMarginEnd" />
 			<Input value="" change="calcularPremios"/>

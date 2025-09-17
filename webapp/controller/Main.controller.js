@@ -16,7 +16,8 @@ sap.ui.define([
 
                 const oViewModel = new sap.ui.model.json.JSONModel({
                     fechaDesde: null,
-                    fechaHasta: null
+                    fechaHasta: null,
+                    editable: false
                 });
                 this.getView().setModel(oViewModel, "viewModel");
 
@@ -48,6 +49,11 @@ sap.ui.define([
                 }
 
 
+            },
+            onEditSavePress: function () {
+                const oUi = this.getView().getModel("viewModel");
+                const current = !!oUi.getProperty("/editable");
+                oUi.setProperty("/editable", !current);
             },
             loadData: async function () {
                 const oView = this.getView();
@@ -138,6 +144,7 @@ sap.ui.define([
                     // Calcular totales
                     const totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                     const totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
+                    const totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
 
                     // Obtener o crear modelo totales
                     let oTotalesModel = oView.getModel("totales");
@@ -148,9 +155,10 @@ sap.ui.define([
 
                     // Actualizar totales
                     const oTotalesData = oTotalesModel.getData();
+                    oTotalesData.remNetaAdicSp = totalAdicSp;
                     oTotalesData.remNeta = totalRemNeta;
                     oTotalesData.remNetaAuto = totalRemNetaAuto;
-                    oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto;
+                    oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto + totalAdicSp;
 
                     oTotalesModel.setData(oTotalesData);
 
@@ -337,7 +345,8 @@ sap.ui.define([
                 // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
                 const aExportData = aData.map(item => ({
                     ...item,
-                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : ""
+                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : "",
+                    CtaPremio: "6110104"
                 }));
                 const aColumns = [
                     { label: "NEMO", property: "Nemo", type: "string" },
@@ -360,7 +369,8 @@ sap.ui.define([
                     { label: "Cebe", property: "Cebe", type: "number" },
                     { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
                     { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
-                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" }
+                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" },
+                    { label: "Observaciones", property: "Observaciones", type: "string" }
 
                 ];
 
@@ -387,7 +397,8 @@ sap.ui.define([
                 // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
                 const aExportData = aData.map(item => ({
                     ...item,
-                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : ""
+                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : "",
+                    CtaPremio: "6110104"
                 }));
 
                 const aColumns = [
@@ -403,7 +414,7 @@ sap.ui.define([
                     { label: "Región", property: "Region", type: "string" },
                     { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
                     { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
-                    { label: "Tiempo de Indis.", property: "TiempoIndis", type: "number" },
+                    { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "number" },
                     { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
                     { label: "Remuneración Neta", property: "RemNeta", type: "number" },
                     { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
@@ -411,7 +422,8 @@ sap.ui.define([
                     { label: "Cebe", property: "Cebe", type: "number" },
                     { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
                     { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
-                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" }
+                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" },
+                    { label: "Observaciones", property: "Observaciones", type: "string" }
                 ];
 
                 const oSpreadsheet = new sap.ui.export.Spreadsheet({
@@ -438,6 +450,8 @@ sap.ui.define([
                     { label: "Tipo de Equipo", property: "Codif", type: "string" },
                     { label: "Descripción Equipo", property: "Autom", type: "string" },
                     { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
+                    { label: "Premios", property: "Premio", type: "number" },
+                    { label: "Observaciones", property: "Observaciones", type: "string" }
 
                 ];
 
@@ -455,34 +469,70 @@ sap.ui.define([
 
             calcularPremios: function (oEvent) {
                 const oView = this.getView();
-                const sInput = oEvent.getSource().getValue();
+                const sRaw = oEvent.getSource().getValue();
 
+                // Normaliza "1.234.567,89" -> 1234567.89
+                const toNumber = (v) => {
+                    if (v === null || v === undefined) return 0;
+                    if (typeof v === "number") return isNaN(v) ? 0 : v;
+                    const s = String(v).trim();
+                    if (!s) return 0;
+                    const n = parseFloat(s.replace(/\./g, "").replace(",", "."));
+                    return isNaN(n) ? 0 : n;
+                };
 
-                const sPremioTotal = parseFloat(sInput.replace(/\./g, '').replace(',', '.'));
-                if (isNaN(sPremioTotal)) {
+                const premioTotal = toNumber(sRaw);
+                if (!premioTotal) {
                     sap.m.MessageToast.show("El monto del premio no es válido.");
                     return;
                 }
 
-                // const oTable = oView.byId("EquiposTable");
-                const oModel = ModelHelper.getModel(oView, "IngresosEquipos");
-                const aData = oModel.getData();
+                // Modelos
+                const mIng = ModelHelper.getModel(oView, "IngresosEquipos");
+                const mTiba = ModelHelper.getModel(oView, "IngresosEquiposTIBA");
+                const mEsp = ModelHelper.getModel(oView, "EquiposEspeciales");
+                const mAdicEsp = ModelHelper.getModel(oView, "spModel");
+                const aIng = Array.isArray(mIng?.getData?.()) ? mIng.getData() : (mIng?.getProperty?.("/")?.results || []);
+                const aTiba = Array.isArray(mTiba?.getData?.()) ? mTiba.getData() : (mTiba?.getProperty?.("/")?.results || []);
+                const aEsp = Array.isArray(mEsp?.getData?.()) ? mEsp.getData() : (mEsp?.getProperty?.("/")?.results || []);
+                const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
 
-                const totalRem = aData.reduce((acc, item) => {
-                    const rem = parseFloat(item.RemNeta);
-                    return acc + (isNaN(rem) ? 0 : rem);
-                }, 0);
 
+                // Totales combinados (campos: RemNeta para Ingresos/TIBA, ValorMes para Especiales)
+                const totalIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const totalTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const totalEsp = aEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const totalAdicEsp = aAdicEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const totalRem = totalIng + totalTiba + totalEsp + totalAdicEsp;
 
-                aData.forEach(item => {
-                    const rem = parseFloat(item.RemNeta);
-                    const porcentaje = totalRem > 0 && !isNaN(rem) ? rem / totalRem : 0;
-                    item.Premio = parseFloat((porcentaje * sPremioTotal).toFixed(2));
-                });
+                if (totalRem <= 0) {
+                    sap.m.MessageToast.show("No hay base válida para distribuir el premio.");
+                    return;
+                }
 
-                oModel.refresh();
-            },
+                // Helper para asignar premio con 5 decimales (número)
+                const asignarPremio = (arr, getBase) => {
+                    arr.forEach(it => {
+                        const base = toNumber(getBase(it));
+                        const porcentaje = base / totalRem;
+                        const valor = porcentaje * premioTotal;
+                        it.Premio = Number(valor.toFixed(5)); // guarda número con 5 decimales
+                    });
+                };
+
+                asignarPremio(aIng, it => it.RemNeta);
+                asignarPremio(aTiba, it => it.RemNeta);
+                asignarPremio(aEsp, it => it.ValorMes);
+                asignarPremio(aAdicEsp, it => it.ValorMes)
+
+                // Refrescar
+                mIng.refresh(true);
+                if (mTiba) mTiba.refresh(true);
+                if (mEsp) mEsp.refresh(true);
+                if(mAdicEsp) mAdicEsp.refresh(true)
+            }
+            ,
             removeLeadingZeros: function (sValue) {
                 if (typeof sValue !== "string" || !sValue.trim()) {
                     return "";
@@ -554,7 +604,305 @@ sap.ui.define([
 
                 return sign + intPart + (fracPart ? "," + fracPart : "");
             },
+            onGenerarAsiento: function () {
+                this.onGenerarAsientoIngresos()
+                this.onGenerarAsientoPerdidas()
+                this.onGenerarAsientoPremio()
+            },
+            onGenerarAsientoIngresos: function () {
+                const oView = this.getView();
 
+                // ===== helpers =====
+                const toNumber = (v) => {
+                    if (v == null) return 0;
+                    if (typeof v === "number") return isNaN(v) ? 0 : v;
+                    const s = String(v).trim();
+                    if (!s) return 0;
+                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
+                    const n = parseFloat(out);
+                    return isNaN(n) ? 0 : n;
+                };
+                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const monthFromISO = (s) => s ? s.split("-")[1] : "";
+                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+
+                // ===== datos de origen =====
+                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
+                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
+                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+
+                if (!aData.length) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
+
+                const hoy = new Date();
+                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
+                const BUDAT = formatDMY(hoy);
+                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
+
+                // Filtrar solo los que cumplen condiciones
+                const aValidItems = aData.filter(item => {
+                    const debe = toNumber(item.RemBruta);
+                    return (debe > 0 && !!item.Cebe);
+                });
+
+                if (!aValidItems.length) {
+                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y RemNeta > 0.");
+                    return;
+                }
+
+                // Calcular haber como suma de los Debe
+                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.RemBruta), 0);
+
+                // ===== CABECERA =====
+                const headerBlock = [
+                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
+                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
+                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
+                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
+                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
+                ];
+
+                // ===== DETALLE =====
+                const detailBlock = [
+                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
+                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
+                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
+                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
+                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
+                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
+                    // Haber total
+                    [sociedad, "", "Prevision Ingresos Brutos total", "", totalRem,
+                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                ];
+
+                // Debe por cada item válido
+                aValidItems.forEach((item) => {
+                    const debe = toNumber(item.RemBruta);
+                    const hkont = item.CtaIngBruto || "";
+                    const sgtxt = ("Ingresos Brutos Equipo " + (item.Codigoequipo || "")).substring(0, 50);
+
+                    detailBlock.push([
+                        sociedad, hkont, sgtxt, debe, "",
+                        "", "", "CX", "", "", item.Cebe || "", "",
+                        "", "", "", "", "", "", "", "", "", ""
+                    ]);
+                });
+
+                // ===== XLSX =====
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
+
+                // Pegar bloques con offset
+                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
+                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
+
+                // Definir anchos
+                ws["!cols"] = Array(22).fill({ wch: 16 });
+
+                XLSX.utils.book_append_sheet(wb, ws, "Data");
+                const nombre = `Asiento_Previsional_IngBruto_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
+                XLSX.writeFile(wb, nombre);
+
+                sap.m.MessageToast.show("Exportacion Asiento Ingresos Brutos generado");
+            },
+            onGenerarAsientoPerdidas: function () {
+                const oView = this.getView();
+
+                // ===== helpers =====
+                const toNumber = (v) => {
+                    if (v == null) return 0;
+                    if (typeof v === "number") return isNaN(v) ? 0 : v;
+                    const s = String(v).trim();
+                    if (!s) return 0;
+                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
+                    const n = parseFloat(out);
+                    return isNaN(n) ? 0 : n;
+                };
+                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const monthFromISO = (s) => s ? s.split("-")[1] : "";
+                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+
+                // ===== datos de origen =====
+                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
+                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
+                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+
+                if (!aData.length) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
+
+                const hoy = new Date();
+                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
+                const BUDAT = formatDMY(hoy);
+                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
+
+                // Filtrar solo los que cumplen condiciones
+                const aValidItems = aData.filter(item => {
+                    const debe = toNumber(item.Perdida);
+                    return (debe > 0 && !!item.Cebe);
+                });
+
+                if (!aValidItems.length) {
+                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y RemNeta > 0.");
+                    return;
+                }
+
+                // Calcular haber como suma de los Debe
+                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.Perdida), 0);
+
+                // ===== CABECERA =====
+                const headerBlock = [
+                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
+                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
+                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
+                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
+                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
+                ];
+
+                // ===== DETALLE =====
+                const detailBlock = [
+                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
+                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
+                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
+                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
+                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
+                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
+                    // Haber total
+                    [sociedad, "", "Provision Perdida de Remuneracion", "", totalRem,
+                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                ];
+
+                // Debe por cada item válido
+                aValidItems.forEach((item) => {
+                    const debe = toNumber(item.Perdida);
+                    const hkont = item.CtaPerdRem || "";
+                    const sgtxt = ("Perdida de Remunerácion Equipo " + (item.Codigoequipo || "")).substring(0, 50);
+
+                    detailBlock.push([
+                        sociedad, hkont, sgtxt, debe, "",
+                        "", "", "CX", "", "", item.Cebe || "", "",
+                        "", "", "", "", "", "", "", "", "", ""
+                    ]);
+                });
+
+                // ===== XLSX =====
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
+
+                // Pegar bloques con offset
+                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
+                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
+
+                // Definir anchos
+                ws["!cols"] = Array(22).fill({ wch: 16 });
+
+                XLSX.utils.book_append_sheet(wb, ws, "Data");
+                const nombre = `Asiento_Previsional_Perdida_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
+                XLSX.writeFile(wb, nombre);
+
+                sap.m.MessageToast.show("Exportacion Asiento Perdidas generado");
+            },
+            onGenerarAsientoPremio: function () {
+                const oView = this.getView();
+
+                // ===== helpers =====
+                const toNumber = (v) => {
+                    if (v == null) return 0;
+                    if (typeof v === "number") return isNaN(v) ? 0 : v;
+                    const s = String(v).trim();
+                    if (!s) return 0;
+                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
+                    const n = parseFloat(out);
+                    return isNaN(n) ? 0 : n;
+                };
+                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const monthFromISO = (s) => s ? s.split("-")[1] : "";
+                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+
+                // ===== datos de origen =====
+                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
+                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
+                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+
+                if (!aData.length) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
+
+                const hoy = new Date();
+                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
+                const BUDAT = formatDMY(hoy);
+                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
+
+                // Filtrar solo los que cumplen condiciones
+                const aValidItems = aData.filter(item => {
+                    const debe = toNumber(item.Premio);
+                    return (debe > 0 && !!item.Cebe);
+                });
+
+                if (!aValidItems.length) {
+                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y Premio > 0.");
+                    return;
+                }
+
+                // Calcular haber como suma de los Debe
+                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.Premio), 0);
+
+                // ===== CABECERA =====
+                const headerBlock = [
+                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
+                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
+                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
+                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
+                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
+                ];
+
+                // ===== DETALLE =====
+                const detailBlock = [
+                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
+                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
+                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
+                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
+                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
+                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
+                    // Haber total
+                    [sociedad, "", "Provision Premios", "", totalRem,
+                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+                ];
+
+                // Debe por cada item válido
+                aValidItems.forEach((item) => {
+                    const debe = toNumber(item.Premio);
+                    const hkont = item.CtaPremio || "6110104";
+                    const sgtxt = ("Premio Equipo " + (item.Codigoequipo || "")).substring(0, 50);
+
+                    detailBlock.push([
+                        sociedad, hkont, sgtxt, debe, "",
+                        "", "", "CX", "", "", item.Cebe || "", "",
+                        "", "", "", "", "", "", "", "", "", ""
+                    ]);
+                });
+
+                // ===== XLSX =====
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
+
+                // Pegar bloques con offset
+                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
+                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
+
+                // Definir anchos
+                ws["!cols"] = Array(22).fill({ wch: 16 });
+
+                XLSX.utils.book_append_sheet(wb, ws, "Data");
+                const nombre = `Asiento_Previsional_Premio_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
+                XLSX.writeFile(wb, nombre);
+
+                sap.m.MessageToast.show("Exportacion Asiento Premios generado");
+            }
 
         });
     });

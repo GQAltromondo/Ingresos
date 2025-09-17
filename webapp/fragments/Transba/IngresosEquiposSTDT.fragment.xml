@@ -79,7 +79,7 @@
 					<Label text="Magnitud" />
 				</t:label>
 				<t:template>
-					<Text text="{IngresosEquipos>Magnitud}" />
+					<Text text="{path:'IngresosEquipos>Magnitud',formatter:'.formatCurrency'}" />
 				</t:template>
 			</t:Column>
 			<t:Column sortProperty="Tension" filterProperty="Tension" width="150px">
@@ -169,7 +169,7 @@
 				</HBox>
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cebe" filterProperty="Cbe" width="150px">
+			<t:Column sortProperty="Cebe" filterProperty="Cbe" width="150px" visible="false">
 				<t:label>
 					<Label text="Cebe" />
 				</t:label>
@@ -177,7 +177,15 @@
 					<Text text="{IngresosEquipos>Cebe}" />
 				</t:template>
 			</t:Column>
-			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
+					<t:Column sortProperty="Observaciones" filterProperty="Observaciones" width="150px">
+				<t:label>
+					<Label text="Observaciones" />
+				</t:label>
+				<t:template>
+					<Input value="{IngresosEquipos>Observaciones}" editable="{viewModel>/editable}" />
+				</t:template>
+			</t:Column>
+			<!-- <t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
 				<t:label>
 					<Label text="Cuenta Ing. Bruto" />
 				</t:label>
@@ -200,7 +208,16 @@
 				<t:template>
 					<Text text="{IngresosEquipos>CtaPremio}" />
 				</t:template>
-			</t:Column>
+			</t:Column> -->
+			
+				<!-- <t:Column sortProperty="Observacion" filterProperty="Observacion" width="150px">
+				<t:label>
+					<Label text="{i18n>Observ}" />
+				</t:label>
+				<t:template>
+					<Text text="{IngresosEquipos>Observacion}" />
+				</t:template>
+			</t:Column> -->
 		</t:columns>
 		</t:Table>
 <HBox width="100%" justifyContent="End">

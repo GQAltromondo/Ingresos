@@ -2,3 +2,6 @@
 .sapUiMedia-Std-Desktop .sapUShellApplicationContainer.sapUShellApplicationContainerLimitedWidth{
     width: 100% !important;
 }
+.background{
+    background-color: #fff;
+}

@@ -5,7 +5,7 @@
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
-      "version": "0.0.10"
+      "version": "0.0.15"
     },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
@@ -69,7 +69,7 @@
   "sap.ui5": {
     "flexEnabled": false,
     "dependencies": {
-      "minUI5Version": "1.108.31",
+      "minUI5Version": "1.130.0",
       "libs": {
         "sap.m": {},
         "sap.ui.core": {}
@@ -104,7 +104,11 @@
         {
           "uri": "css/style.css"
         }
-      ]
+      ],"js": [
+    {
+      "uri": "libs/xlsx.full.min.js"
+    }
+  ]
     },
     "routing": {
       "config": {
