@@ -170,7 +170,7 @@ sap.ui.define([
                     if (sSociety === "100") {
                         oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto + totalAdicSp;
                     } else {
-                        oTotalesData.remTotal = totalRemNeta 
+                        oTotalesData.remTotal = totalRemNeta
                     }
                     oTotalesData.remTotalSTDT = totalSTDT;
                     oTotalesData.remTotalTIBA = totalTIBA;
@@ -488,7 +488,7 @@ sap.ui.define([
 
                 // Normaliza "1.234.567,89" -> 1234567.89
                 const toNumber = (v) => {
-                    if (v === null || v === undefined) return 0;
+                    if (v == null) return 0;
                     if (typeof v === "number") return isNaN(v) ? 0 : v;
                     const s = String(v).trim();
                     if (!s) return 0;
@@ -507,45 +507,50 @@ sap.ui.define([
                 const mTiba = ModelHelper.getModel(oView, "IngresosEquiposTIBA");
                 const mEsp = ModelHelper.getModel(oView, "EquiposEspeciales");
                 const mAdicEsp = ModelHelper.getModel(oView, "spModel");
+
                 const aIng = Array.isArray(mIng?.getData?.()) ? mIng.getData() : (mIng?.getProperty?.("/")?.results || []);
                 const aTiba = Array.isArray(mTiba?.getData?.()) ? mTiba.getData() : (mTiba?.getProperty?.("/")?.results || []);
                 const aEsp = Array.isArray(mEsp?.getData?.()) ? mEsp.getData() : (mEsp?.getProperty?.("/")?.results || []);
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
+                // === Base sólo con CheckPremio === true ===
+                const baseIng = aIng.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseTiba = aTiba.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseEsp = aEsp.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseAdicEsp = aAdicEsp.filter(it => it.Codigoequipo != '2RAVL1').reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
 
-
-                // Totales combinados (campos: RemNeta para Ingresos/TIBA, ValorMes para Especiales)
-                const totalIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const totalTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const totalEsp = aEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
-                const totalAdicEsp = aAdicEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
-                const totalRem = totalIng + totalTiba + totalEsp + totalAdicEsp;
+                const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
 
                 if (totalRem <= 0) {
-                    sap.m.MessageToast.show("No hay base válida para distribuir el premio.");
+                    sap.m.MessageToast.show("No hay ítems seleccionados con CheckPremio para distribuir.");
                     return;
                 }
 
-                // Helper para asignar premio con 5 decimales (número)
+                // Asignar premio sólo a los chequeados. Opcional: poner 0 a los no chequeados.
                 const asignarPremio = (arr, getBase) => {
                     arr.forEach(it => {
-                        const base = toNumber(getBase(it));
-                        const porcentaje = base / totalRem;
-                        const valor = porcentaje * premioTotal;
-                        it.Premio = Number(valor.toFixed(5)); // guarda número con 5 decimales
+                        if (it.Codigoequipo != '2RAVL1') {
+                            const base = toNumber(getBase(it));
+                            const porcentaje = base / totalRem;
+                            const valor = porcentaje * premioTotal;
+                            it.Premio = Number(valor.toFixed(5)); // número con 5 decimales
+                        } else {
+                            // Si querés dejar en blanco/0 los no seleccionados:
+                            it.Premio = 0;
+                        }
                     });
                 };
 
                 asignarPremio(aIng, it => it.RemNeta);
                 asignarPremio(aTiba, it => it.RemNeta);
                 asignarPremio(aEsp, it => it.ValorMes);
-                asignarPremio(aAdicEsp, it => it.ValorMes)
+                asignarPremio(aAdicEsp, it => it.ValorMes);
 
                 // Refrescar
-                mIng.refresh(true);
-                if (mTiba) mTiba.refresh(true);
-                if (mEsp) mEsp.refresh(true);
-                if (mAdicEsp) mAdicEsp.refresh(true)
+                mIng?.refresh(true);
+                mTiba?.refresh(true);
+                mEsp?.refresh(true);
+                mAdicEsp?.refresh(true);
             }
             ,
             removeLeadingZeros: function (sValue) {
@@ -648,7 +653,7 @@ sap.ui.define([
                 if (sociedad === "300") {
                     const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
                     const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
-                 aData = [...aTiba, ...aIngresos];
+                    aData = [...aTiba, ...aIngresos];
 
                 } else {
                     aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
@@ -749,7 +754,19 @@ sap.ui.define([
                 // ===== datos de origen =====
                 const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
                 const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+               let aData = []
+                if (sociedad === "300") {
+                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
+                    aData = [...aTiba, ...aIngresos];
+
+                } else {
+                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                }
+                if (!aData.length) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
 
                 if (!aData.length) {
                     sap.m.MessageToast.show("No hay datos para exportar.");
@@ -847,7 +864,19 @@ sap.ui.define([
                 // ===== datos de origen =====
                 const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
                 const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                const aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                let aData = []
+                if (sociedad === "300") {
+                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
+                    aData = [...aTiba, ...aIngresos];
+
+                } else {
+                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
+                }
+                if (!aData.length) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
 
                 if (!aData.length) {
                     sap.m.MessageToast.show("No hay datos para exportar.");
