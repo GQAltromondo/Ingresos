@@ -21,7 +21,7 @@ sap.ui.define([
                 });
                 this.getView().setModel(oViewModel, "viewModel");
 
-
+                this.loadNemos()
                 this.loadSociety()
                 this.getVersion()
 
@@ -50,11 +50,237 @@ sap.ui.define([
 
 
             },
-            onEditSavePress: function () {
-                const oUi = this.getView().getModel("viewModel");
-                const current = !!oUi.getProperty("/editable");
-                oUi.setProperty("/editable", !current);
-            },
+           onEditSavePress: async function () {
+  const oVM = this.getView().getModel("viewModel");
+  const isEditable = !!oVM.getProperty("/editable");
+
+  // ==== helpers comunes ====
+  const asArray = (v) => {
+    if (!v) return [];
+    if (Array.isArray(v)) return v;
+    if (v.results && Array.isArray(v.results)) return v.results;
+    return [v];
+  };
+  const hasObs = (row) => {
+    const obs = row?.Observacion ?? row?.Observaciones ?? "";
+    return String(obs).trim().length > 0;
+  };
+  const toDate = (d) => d instanceof Date ? d : (d ? new Date(d) : null);
+  const dateStr = (d) => {
+    const x = toDate(d);
+    if (!x || isNaN(x)) return "";
+    // YYYY-MM-DD
+    return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  };
+  const numStr = (v) => {
+    if (v === null || v === undefined || v === "") return "";
+    if (typeof v === "number") return Number.isFinite(v) ? v.toFixed(2) : "";
+    const s = String(v).trim();
+    if (!s) return "";
+    // normaliza "1.234,56" -> 1234.56
+    const normalized = s.includes(",") && s.includes(".")
+      ? s.replace(/\./g, "").replace(",", ".")
+      : s.replace(",", ".");
+    const n = parseFloat(normalized);
+    return isNaN(n) ? s : n.toFixed(2);
+  };
+  const textStr = (v) => String(v ?? "").trim();
+  const moneyOut = (v) => (this._getMoneyString ? this._getMoneyString(v) : v);
+
+  // ==== definición de fuentes (IDs, fingerprint y payload) ====
+  const sociedad = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety");
+  const Desde = oVM.getProperty("/fechaDesde");
+  const Hasta = oVM.getProperty("/fechaHasta");
+  const hoy = new Date();
+
+  const sources = [
+    {
+      name: "IngresosSet",
+      model: this.getView().getModel("IngresosEquipos"),
+      rootPath: "/",
+      entityPath: "/IngresosSet",
+      getId: (row) => `${textStr(row.Codigoequipo)}|${textStr(row.Nemo ?? "TRANSENE")}`,
+      // campos que consideramos para saber si "cambió"
+      fingerprint: (row) => [
+        dateStr(row.Fechadesde || hoy),
+        dateStr(row.Fechahasta || hoy),
+        textStr(row.Observaciones ?? row.Observacion ?? "")
+      ].join("|"),
+      toPayload: (row) => ({
+        Empresa: sociedad,
+        Nemo: row.Nemo ?? "TRANSENE",
+        Codigoequipo: row.Codigoequipo,
+        Fechadesde: toDate(row.Fechadesde) || hoy,
+        Fechahasta: toDate(row.Fechahasta) || hoy,
+        Observaciones: row.Observaciones ?? row.Observacion ?? ""
+      })
+    },
+    {
+      name: "EquiposEspeciales",
+      model: this.getView().getModel("EquiposEspeciales"),
+      rootPath: "/",
+      entityPath: "/EquiposEspecialesSet", // ajustá si tu set tiene otro nombre
+      getId: (row) => `${textStr(row.Nemo)}|${textStr(row.Codif)}|${textStr(row.Autom)}`,
+      fingerprint: (row) => [
+        dateStr(row.FechaDesde || Desde),
+        dateStr(row.FechaHasta || Hasta),
+        numStr(row.ValorMes),
+        numStr(row.Premio),
+        textStr(row.Observacion ?? row.Observaciones ?? "")
+      ].join("|"),
+      toPayload: (row) => ({
+        Sociedad: sociedad,
+        Nemo: row.Nemo,
+        TipoEquipo: row.Codif,
+        DescEquipo: row.Autom,
+        FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
+        FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
+        RemuMensual: moneyOut(row.ValorMes),
+        Premio: moneyOut(row.Premio),
+        Observaciones: row.Observacion ?? row.Observaciones ?? ""
+      })
+    },
+    {
+      name: "spModel",
+      model: this.getView().getModel("spModel"),
+      rootPath: "/",
+      entityPath: "/RemunAdicionalSet",
+      getId: (row) => `${textStr(row.Nemo)}|${textStr(row.TipoEquipo)}|${textStr(row.DescEquipo)}`,
+      fingerprint: (row) => [
+        dateStr(row.FechaDesde || Desde),
+        dateStr(row.FechaHasta || Hasta),
+        numStr(row.RemuMensual),
+        numStr(row.Premio),
+        textStr(row.Observacion ?? "")
+      ].join("|"),
+      toPayload: (row) => ({
+        Sociedad: sociedad,
+        Nemo: row.Nemo,
+        TipoEquipo: row.TipoEquipo,
+        DescEquipo: row.DescEquipo,
+        FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
+        FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
+        RemuMensual: moneyOut(row.RemuMensual),
+        Premio: moneyOut(row.Premio),
+        Observacion: row.Observacion ?? ""
+      })
+    }
+  ];
+
+  // ====== ENTRAR A EDICIÓN: tomar snapshot y salir ======
+  if (!isEditable) {
+    oVM.setProperty("/editable", true);
+
+    // creo/lleno snapshot por fuente (mapa id -> fingerprint)
+    const snaps = {};
+    for (const src of sources) {
+      const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+      const rows = asArray(raw);
+      const map = {};
+      rows.forEach((r) => {
+        const id = src.getId(r);
+        if (!id) return;
+        map[id] = src.fingerprint(r);
+      });
+      snaps[src.name] = map;
+    }
+    oVM.setProperty("/_snapshots", snaps);
+
+    return;
+  }
+
+  // ====== VALIDACIONES ======
+  if (this._hasInputErrors && this._hasInputErrors().length) {
+    sap.m.MessageBox.warning("Revisá los campos con error antes de guardar.");
+    return;
+  }
+
+  oVM.setProperty("/busy", true);
+
+  try {
+    const oDataModel = this.getOwnerComponent().getModel();
+    const prevSnaps = oVM.getProperty("/_snapshots") || {};
+
+    // recolectar payloads solo de filas con Observación **y** cuyo fingerprint cambió
+    const allCreates = [];
+    for (const src of sources) {
+      const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+      const rows = asArray(raw).filter(hasObs);
+
+      for (const row of rows) {
+        const id = src.getId(row);
+        const nowFp = src.fingerprint(row);
+        const prevMap = prevSnaps[src.name] || {};
+        const prevFp = prevMap[id];
+
+        const changed = prevFp !== nowFp; // <-- solo si cambió guardamos
+        if (changed) {
+          allCreates.push({ entityPath: src.entityPath, payload: src.toPayload(row), source: src.name, id });
+        }
+      }
+    }
+
+    if (!allCreates.length) {
+      sap.m.MessageToast.show("No hay cambios para guardar.");
+      oVM.setProperty("/busy", false);
+      return;
+    }
+
+    // ejecutar creates secuenciales
+    const createOne = (item) => new Promise((resolve, reject) => {
+      oDataModel.create(item.entityPath, item.payload, {
+        success: (data) => resolve({ ok: true, item, data }),
+        error: (err) => reject({ ok: false, item, err })
+      });
+    });
+
+    const results = [];
+    for (const item of allCreates) {
+      try {
+        const r = await createOne(item);
+        results.push(r);
+      } catch (e) {
+        results.push(e);
+      }
+    }
+
+    const okCount = results.filter(r => r.ok).length;
+    const errItems = results.filter(r => !r.ok);
+
+    if (errItems.length === 0) {
+      sap.m.MessageToast.show(`Registros guardados: ${okCount}`);
+      // actualizo snapshot a estado actual (así futuras comparaciones son correctas)
+      const newSnaps = {};
+      for (const src of sources) {
+        const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+        const rows = asArray(raw);
+        const map = {};
+        rows.forEach((r) => {
+          const id = src.getId(r);
+          if (!id) return;
+          map[id] = src.fingerprint(r);
+        });
+        newSnaps[src.name] = map;
+      }
+      oVM.setProperty("/_snapshots", newSnaps);
+
+      // salgo de edición
+      oVM.setProperty("/editable", false);
+    } else {
+      const detalle = errItems.map(r => `• ${r.item.source} (${r.item.id}) -> ${r.item.entityPath}`).join("\n");
+      sap.m.MessageBox.warning(
+        `Algunos registros no se guardaron (${okCount} OK / ${errItems.length} con error):\n${detalle}`
+      );
+    }
+  } catch (e) {
+    sap.m.MessageBox.error("Error inesperado al guardar. Revisá la consola.");
+    /* opcional */ console.error(e);
+  } finally {
+    oVM.setProperty("/busy", false);
+  }
+},
+
+
             loadData: async function () {
                 const oView = this.getView();
                 const oDataModel = this.getOwnerComponent().getModel();
@@ -89,6 +315,16 @@ sap.ui.define([
                     aFiltersAutoSP.push(new sap.ui.model.Filter("Fechausohasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
                 }
 
+                const aFiltersEquipAdic = [
+                    new sap.ui.model.Filter("Sociedad", sap.ui.model.FilterOperator.EQ, sSociety)
+                ];
+                if (sFechaDesde) {
+                    aFiltersEquipAdic.push(new sap.ui.model.Filter("FechaDesde", sap.ui.model.FilterOperator.GE, sFechaDesde));
+                }
+                if (sFechaHasta) {
+                    aFiltersEquipAdic.push(new sap.ui.model.Filter("FechaHasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
+                }
+
                 try {
                     sap.ui.core.BusyIndicator.show();
 
@@ -110,12 +346,29 @@ sap.ui.define([
                     });
 
                     const pCuadroTarifSP = new Promise((resolve, reject) => {
-                        oDataModel.read("/CuadroTarifSPSet", {
-                            filters: aFiltersAutoSP,
-                            success: (oData) => resolve(oData.results),
+                        oDataModel.read("/RemunAdicionalSet", {
+                            filters: aFiltersEquipAdic,
+                            success: (oData) => {
+                                if (oData.results && oData.results.length > 0) {
+                                    resolve(oData.results);
+                                } else {
+                                    // si no hay datos, devolver arreglo con payload vacío
+                                    const payloadAdic = {
+
+                                        Nemo: "",
+                                        TipoEquipo: "",
+                                        DescEquipo: "",
+                                        RemuMensual: "",
+                                        Premio: "",
+                                        Observacion: ""
+                                    };
+                                    resolve([payloadAdic]); // lo devolvés como array, igual que results
+                                }
+                            },
                             error: reject
                         });
                     });
+
 
                     // Esperar todas las promesas
                     const [aIngresos, aAuto, aSP] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
@@ -330,24 +583,31 @@ sap.ui.define([
             },
             _loadFragmentForSociety: function () {
                 const sSociety = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety");
-                const sFragmentName = sSociety === "100"
-                    ? "transener.ingresos.fragments.Transener.FragmentTransener"
-                    : sSociety === "300"
-                        ? "transener.ingresos.fragments.Transba.FragmentTransba"
-                        : null;
+                const sFragmentName =
+                    sSociety === "100"
+                        ? "transener.ingresos.fragments.Transener.FragmentTransener"
+                        : sSociety === "300"
+                            ? "transener.ingresos.fragments.Transba.FragmentTransba"
+                            : null;
 
-                if (sFragmentName) {
-                    const oContainer = this.getView().byId("fragmentContainer");
-                    oContainer.removeAllItems();
-                    Fragment.load({
-                        name: sFragmentName,
-                        type: "XML",
-                        controller: this
-                    }).then(function (oFragment) {
-                        oContainer.addItem(oFragment);
-                    });
-                }
+                if (!sFragmentName) return;
+
+                // id único y prefijado por el View (evita colisiones de ids internos del fragment)
+                this._socFragId = this.createId("SocietyFrag_" + sSociety);
+
+                const oContainer = this.byId("fragmentContainer");
+                oContainer.destroyItems(); // mejor que removeAllItems para no dejar instancias vivas
+
+                Fragment.load({
+                    id: this._socFragId,     // << IMPORTANTE
+                    name: sFragmentName,
+                    type: "XML",
+                    controller: this
+                }).then((oFragment) => {
+                    oContainer.addItem(oFragment);
+                });
             },
+
             onExportIngresosEquiposTIBA: function () {
                 const oModel = ModelHelper.getModel(this.getView(), "IngresosEquiposTIBA");
                 const aData = oModel.getProperty("/");
@@ -481,6 +741,36 @@ sap.ui.define([
 
                 oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
             },
+                onExportEquiposEspecialesAdic: function () {
+                const oModel = ModelHelper.getModel(this.getView(), "spModel");
+                const aData = oModel.getProperty("/");
+
+                if (!Array.isArray(aData) || aData.length === 0) {
+                    sap.m.MessageToast.show("No hay datos para exportar.");
+                    return;
+                }
+
+                const aColumns = [
+                    { label: "NEMO", property: "Nemo", type: "string" },
+                    { label: "Tipo de Equipo", property: "TipoEquipo", type: "string" },
+                    { label: "Descripción Equipo", property: "DescEquipo", type: "string" },
+                    { label: "Remuneración Mensual", property: "RemuMensual", type: "number" },
+                    { label: "Premios", property: "Premio", type: "number" },
+                    { label: "Observaciones", property: "Observacion", type: "string" }
+
+                ];
+
+                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                    workbook: {
+                        columns: aColumns
+                    },
+                    dataSource: aData,
+                    fileName: "EquiposEspecialesAdic.xlsx",
+                    worker: false
+                });
+
+                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+            },
 
             calcularPremios: function (oEvent) {
                 const oView = this.getView();
@@ -514,10 +804,10 @@ sap.ui.define([
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
                 // === Base sólo con CheckPremio === true ===
-                const baseIng = aIng.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseTiba = aTiba.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseEsp = aEsp.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
-                const baseAdicEsp = aAdicEsp.filter(it => it.CheckPremio === true).reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseEsp = aEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseAdicEsp = aAdicEsp.reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
 
                 const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
 
@@ -526,25 +816,26 @@ sap.ui.define([
                     return;
                 }
 
-                // Asignar premio sólo a los chequeados. Opcional: poner 0 a los no chequeados.
                 const asignarPremio = (arr, getBase) => {
                     arr.forEach(it => {
-                        if (it.CheckPremio === true) {
+                        const calculo = it?.CalculoPremio ?? '';
+                        if (calculo === '' || calculo === 'X') {
                             const base = toNumber(getBase(it));
                             const porcentaje = base / totalRem;
                             const valor = porcentaje * premioTotal;
                             it.Premio = Number(valor.toFixed(5)); // número con 5 decimales
                         } else {
-                            // Si querés dejar en blanco/0 los no seleccionados:
+                            // Si CalculoPremio no es '' ni 'X', asignar 0
                             it.Premio = 0;
                         }
                     });
                 };
 
+
                 asignarPremio(aIng, it => it.RemNeta);
                 asignarPremio(aTiba, it => it.RemNeta);
                 asignarPremio(aEsp, it => it.ValorMes);
-                asignarPremio(aAdicEsp, it => it.ValorMes);
+                asignarPremio(aAdicEsp, it => it.RemuMensual);
 
                 // Refrescar
                 mIng?.refresh(true);
@@ -624,6 +915,31 @@ sap.ui.define([
 
                 return sign + intPart + (fracPart ? "," + fracPart : "");
             },
+            _getMoneyString: function (v) {
+                // normaliza número desde string o number -> number JS
+                const toNumber = (x) => {
+                    if (typeof x === "number") return isNaN(x) ? 0 : x;
+                    if (x == null) return 0;
+                    const s = String(x).trim();
+                    if (!s) return 0;
+                    // "1.234,56" -> 1234.56
+                    const n = parseFloat(s.replace(/\./g, "").replace(",", "."));
+                    return isNaN(n) ? 0 : n;
+                };
+
+                const n = toNumber(v);
+
+                // si NO querés miles (=> "1234,00")
+                const fmt = sap.ui.core.format.NumberFormat.getFloatInstance({
+                    groupingEnabled: false,      // ← sin puntos de miles
+                    minFractionDigits: 2,
+                    maxFractionDigits: 2,
+                    decimalSeparator: "."
+                });
+
+                return fmt.format(n);
+            },
+
             onGenerarAsiento: function () {
                 this.onGenerarAsientoIngresos()
                 this.onGenerarAsientoPerdidas()
@@ -642,7 +958,7 @@ sap.ui.define([
                     const n = parseFloat(out);
                     return isNaN(n) ? 0 : n;
                 };
-                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
                 const monthFromISO = (s) => s ? s.split("-")[1] : "";
                 const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
 
@@ -747,14 +1063,14 @@ sap.ui.define([
                     const n = parseFloat(out);
                     return isNaN(n) ? 0 : n;
                 };
-                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
                 const monthFromISO = (s) => s ? s.split("-")[1] : "";
                 const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
 
                 // ===== datos de origen =====
                 const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
                 const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-               let aData = []
+                let aData = []
                 if (sociedad === "300") {
                     const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
                     const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
@@ -857,7 +1173,7 @@ sap.ui.define([
                     const n = parseFloat(out);
                     return isNaN(n) ? 0 : n;
                 };
-                const formatDMY = (d) => `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
                 const monthFromISO = (s) => s ? s.split("-")[1] : "";
                 const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
 
@@ -878,10 +1194,6 @@ sap.ui.define([
                     return;
                 }
 
-                if (!aData.length) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
 
                 const hoy = new Date();
                 const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
@@ -953,7 +1265,200 @@ sap.ui.define([
                 XLSX.writeFile(wb, nombre);
 
                 sap.m.MessageToast.show("Exportacion Asiento Premios generado");
-            }
+            },
+            onOpenFilterDialog: function () {
+                if (!this._oFilterDialog) {
+                    this._oFilterDialog = sap.ui.xmlfragment(
+                        this.getView().getId(),
+                        "transener.ingresos.fragments.FilterDialog",
+                        this
+                    );
+                    this.getView().addDependent(this._oFilterDialog);
+                }
 
+                // filterModel por defecto
+                if (!this.getView().getModel("filterModel")) {
+                    this.getView().setModel(new sap.ui.model.json.JSONModel({
+                        Nemo: [],              // ⬅️ importante para selectedKeys
+                        TiempoDispOp: "EQ",
+                        TiempoIndispOp: "EQ"
+                    }), "filterModel");
+                }
+
+                // modelo nemos (array en raíz)
+                if (!this.getView().getModel("nemos")) {
+                    this.getView().setModel(new sap.ui.model.json.JSONModel([]), "nemos");
+                }
+
+                // cargar datos
+                this.loadNemos();
+
+                this._oFilterDialog.open();
+            },
+
+            onFilterDialogCancel: function () {
+                this._oFilterDialog.close();
+            },
+            onApplyFilters: function () {
+                const { Filter, FilterOperator, FilterType } = sap.ui.model;
+                const oDialog = this.byId("filterDialog");
+                const fm = this.getView().getModel("filterModel");
+                const data = fm ? fm.getData() : {};
+
+                const aFilters = [];
+
+                // ========= Helpers =========
+                const _trim = (v) => (typeof v === "string" ? v.trim() : v);
+
+                const _pushTextContains = (field, val) => {
+                    const s = _trim(val);
+                    if (s) aFilters.push(new Filter(field, FilterOperator.Contains, s));
+                };
+
+                const _pushEq = (field, val) => {
+                    const s = _trim(val);
+                    if (s !== "" && s !== null && s !== undefined) {
+                        aFilters.push(new Filter(field, FilterOperator.EQ, s));
+                    }
+                };
+
+                const _pushNumericEqIfNumberElseContains = (field, val) => {
+                    const s = _trim(val);
+                    if (!s) return;
+                    // si parece número -> EQ numérico, si no -> Contains string
+                    const n = Number(String(s).replace(/\./g, "").replace(",", "."));
+                    if (Number.isFinite(n)) {
+                        aFilters.push(new Filter(field, FilterOperator.EQ, n));
+                    } else {
+                        aFilters.push(new Filter(field, FilterOperator.Contains, s));
+                    }
+                };
+
+                // ========= 1) NumericOpField (TiempoDisp / TiempoIndisp / RemBruta) =========
+                const aControls = oDialog.findAggregatedObjects(true, (o) =>
+                    o.isA && o.isA("transener.ingresos.control.NumericOpField")
+                );
+                aControls.forEach((c) => {
+                    const f = c.getFilter();
+                    if (f) aFilters.push(f);
+                });
+
+                // ========= 2) Nemo (MultiComboBox con selectedKeys) =========
+                const aNemos = Array.isArray(data?.Nemo) ? data.Nemo : [];
+                if (aNemos.length) {
+                    const aOr = aNemos.map(k => new Filter("Nemo", FilterOperator.EQ, k)); // cambia "Nemo" por "NemoId" si aplica
+                    aFilters.push(new Filter({ filters: aOr, and: false })); // OR
+                }
+
+                // ========= 3) Textuales =========
+                // TipoEquipo -> Contains
+                _pushTextContains("Tipoequipo", data?.Tipoequipo);
+
+                // Equipo (Tplnr) -> Contains
+                _pushTextContains("Tplnr", data?.Tplnr);
+
+                // Observ -> Contains
+                _pushTextContains("Observ", data?.Observ);
+
+                // ========= 4) Tensión (si viene número => EQ; si no => Contains) =========
+                _pushNumericEqIfNumberElseContains("Tension", data?.Tension);
+
+                // ========= 5) Región (ComboBox) =========
+                if (data?.Region) {
+                    _pushEq("Region", data.Region);
+                }
+
+                // ========= 6) Aplicar filtros a la tabla =========
+                const applyToTable = (tbl) => {
+                    const sAgg = tbl.isA("sap.ui.table.Table") ? "rows" : "items";
+                    tbl.getBinding(sAgg)?.filter(aFilters, FilterType.Application);
+                };
+
+                // si tu tabla está en un fragment dinámico con this._socFragId:
+                const table = this._socFragId && sap.ui.core.Fragment.byId(this._socFragId, "EquiposTable");
+                if (table) {
+                    applyToTable(table);
+                } else {
+                    // Fallback por si cambió layout
+                    const oContainer = this.byId("fragmentContainer");
+                    const aFound = oContainer.findAggregatedObjects(true, (o) =>
+                        (o.isA?.("sap.ui.table.Table") || o.isA?.("sap.m.Table")) &&
+                        o.getId().endsWith("EquiposTable")
+                    );
+                    if (aFound[0]) applyToTable(aFound[0]);
+                }
+
+                oDialog.close();
+            }
+            ,
+
+            loadNemos: function () {
+                const oDataModel = this.getOwnerComponent().getModel();
+                const oNemos = ModelHelper.getModel(this.getView(), "nemos")
+
+
+                oDataModel.read("/ZabNemoSet", {
+                    success: (oData) => {
+                        oNemos.setData(oData.results || []); // ⬅️ array en raíz
+                    },
+                    error: (err) => {
+                        console.error("Read failed:", err);
+                        oNemos.setData([]);                  // evita fallos de binding
+                    },
+                    complete: () => {
+                        this._oFilterDialog?.setBusy(false);
+                    }
+                });
+            }, onClearFilters: function () {
+                const { FilterType } = sap.ui.model;
+
+                // 1) Resetear el modelo de filtros (impacta en el diálogo cuando lo abras)
+                const fm = this.getView().getModel("filterModel");
+                if (fm) fm.setData(this._getDefaultFilters());
+
+                // 2) Quitar filtros aplicados a la tabla (nivel Application)
+                const applyClear = (tbl) => {
+                    const sAgg = tbl.isA("sap.ui.table.Table") ? "rows" : "items";
+                    const oBinding = tbl.getBinding(sAgg);
+                    if (oBinding) oBinding.filter([], FilterType.Application);
+
+                    // 3) (Opcional) limpiar filtros de columnas en sap.ui.table.Table
+                    if (tbl.isA("sap.ui.table.Table")) {
+                        tbl.getColumns().forEach((c) => {
+                            c.setFilterValue?.("");
+                            c.setFiltered?.(false);
+                        });
+                    }
+                };
+
+                // Tabla dentro de fragment dinámico
+                let table = this._socFragId && sap.ui.core.Fragment.byId(this._socFragId, "EquiposTable");
+                if (table) {
+                    applyClear(table);
+                } else {
+                    // Fallback si cambió el layout
+                    const oContainer = this.byId("fragmentContainer");
+                    const aFound = oContainer?.findAggregatedObjects(true, (o) =>
+                        (o.isA?.("sap.ui.table.Table") || o.isA?.("sap.m.Table")) &&
+                        o.getId().endsWith("EquiposTable")
+                    ) || [];
+                    if (aFound[0]) applyClear(aFound[0]);
+                }
+            }, _getDefaultFilters: function () {
+                return {
+                    Nemo: [],
+                    Tipoequipo: "",
+                    Tplnr: "",
+                    Observ: "",
+                    Tension: "",
+                    TiempoDispOp: "EQ",
+                    TiempoDisp: "",
+                    TiempoIndispOp: "EQ",
+                    TiempoIndisp: "",
+                    RemBrutaOp: "EQ",
+                    RemBruta: "",
+                    Region: ""
+                };
+            },
         });
     });

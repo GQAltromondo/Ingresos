@@ -23,9 +23,15 @@
                 </VBox>
                 </HBox>
                 <HBox width="100%" justifyContent="Start" alignItems="End">
-                <!-- <VBox class="sapUiLargeMarginBegin">
-                 <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento"/>
-                </VBox> -->
+                <VBox class="sapUiLargeMarginBegin">
+                <HBox alignItems="Center" >
+                 <Button text="Filtros Avanzados" icon="sap-icon://filter"  type="Emphasized" press="onOpenFilterDialog" class="sapUiSmallMarginEnd"/>
+               <Button
+  text="Limpiar filtros"
+  icon="sap-icon://reset"
+  press=".onClearFilters"
+  /></HBox>
+                </VBox>
                 </HBox>
             </HBox>
             <HBox ></HBox>

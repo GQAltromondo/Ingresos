@@ -1,0 +1,97 @@
+<core:FragmentDefinition xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+    xmlns:u="sap.uxap"
+    xmlns:t="sap.ui.table"
+    xmlns:ctrl="transener.ingresos.control">
+
+    <Dialog id="filterDialog" title="Filtros Avanzados" stretchOnPhone="true" contentWidth="900px" contentHeight="auto" afterClose="onFilterDialogClose">
+
+        <content>
+            <form:Form editable="true" class="sapUiSmallMargin">
+                <form:layout>
+                    <form:ResponsiveGridLayout labelSpanL="3" labelSpanM="3" labelSpanS="12" emptySpanL="1" emptySpanM="1" columnsL="2" columnsM="2" breakpointL="800" breakpointM="600" />
+                </form:layout>
+
+                <form:formContainers>
+                    <form:FormContainer>
+                        <form:formElements>
+
+                            <form:FormElement label="Nemo">
+                                <MultiComboBox selectedKeys="{path:'filterModel>/Nemo', mode:'TwoWay'}" items="{nemos>/}" editable="true" showSecondaryValues="false" placeholder="Seleccione un NEMO" width="100%">
+                                    <items>
+                                        <core:Item key="{nemos>Nemo}" text="{nemos>Nemo}" />
+                                    </items>
+                                </MultiComboBox>
+                            </form:FormElement>
+
+                            <form:FormElement label="TipoEquipo">
+                                <Input value="{filterModel>/Tipoequipo}" placeholder="Ingrese Tipo Equipo" />
+                            </form:FormElement>
+                            <form:FormElement label="Equipo">
+                                <Input value="{filterModel>/Tplnr}" placeholder="Ingrese Equipo" />
+                            </form:FormElement>
+                             <form:FormElement label="Id BDE">
+                                <Input value="{filterModel>/Bde}" placeholder="Ingrese Id Bde" />
+                            </form:FormElement>
+                             <form:FormElement label="Id Pagotran">
+                                <Input value="{filterModel>/IdPagotran}" placeholder="Ingrese Id Pagotran" />
+                            </form:FormElement>
+
+                            <form:FormElement label="Observ">
+                                <Input value="{filterModel>/Observ}" placeholder="Ingrese observacion" />
+                            </form:FormElement>
+
+                            <form:FormElement label="Tension">
+                                 <ctrl:NumericOpField modelName="filterModel" opPath="TensionOp" valuePath="Tension" field="Tension" useCurrency="false" />
+                            </form:FormElement>
+
+                            <form:FormElement label="Tiempo Disp.">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="TiempoDispOp" valuePath="TiempoDisp" field="TiempoDisp" placeholder="Ingrese tiempo disponible"/>
+                            </form:FormElement>
+
+                            <form:FormElement label="Tiempo Indisp.">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="TiempoIndispOp" valuePath="TiempoIndisp" field="TiempoIndisp" useCurrency="false" placeholder="Ingrese valor"/>
+                            </form:FormElement>
+                            <form:FormElement label="Magnitud">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="MagnitudOp" valuePath="Magnitud" field="Magnitud" useCurrency="false" />
+                            </form:FormElement>
+                            <form:FormElement label="Rem. Bruta">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="RemBrutaOp" valuePath="RemBruta" field="RemBruta" useCurrency="true" placeholder="Ingrese Rem.Bruta"/>
+                            </form:FormElement>
+                            <form:FormElement label="Rem. neta">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="RemNetaOp" valuePath="RemNeta" field="RemNeta" useCurrency="true" placeholder="Ingrese Rem.Neta"/>
+                            </form:FormElement>
+                            <form:FormElement label="Perdida">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="PerdidaOp" valuePath="Perdida" field="Perdida" useCurrency="true" placeholder="Ingrese Perdida"/>
+                            </form:FormElement>
+                            <form:FormElement label="Premio">
+                                <ctrl:NumericOpField modelName="filterModel" opPath="PremioOp" valuePath="Premio" field="Premio" useCurrency="true" placeholder="Ingrese Premio"/>
+                            </form:FormElement>
+
+
+
+                            <form:FormElement label="Región">
+                                <ComboBox selectedKey="{filterModel>/Region}" placeholder="Seleccione región">
+                                    <core:Item key="" text="Seleccione..." />
+                                    <core:Item key="M" text="M" />
+                                    <core:Item key="S" text="S" />
+                                    <core:Item key="N" text="N" />
+                                </ComboBox>
+                            </form:FormElement>
+
+
+
+                        </form:formElements>
+                    </form:FormContainer>
+                </form:formContainers>
+            </form:Form>
+        </content>
+
+        <buttons>
+            <Button text="Cancelar" press="onFilterDialogCancel" />
+            <Button text="Aplicar Filtros" type="Emphasized" press="onApplyFilters" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

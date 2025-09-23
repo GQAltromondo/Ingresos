@@ -11,13 +11,16 @@
 				<contentLeft>
 					<Title text="Remuneración adicional especiales" level="H3" />
 				</contentLeft>
+					<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportEquiposEspecialesAdic"/>
+				</contentRight>
 			</Bar>
 		</t:extension>
 
 		<t:columns>
 			<t:Column sortProperty="Empresa" filterProperty="Empresa">
 				<t:label><Label text="NEMO" /></t:label>
-				<t:template><Input value="{spModel>Empresa}"   editable="{viewModel>/editable}"/></t:template>
+				<t:template><Input value="{spModel>Nemo}"   editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 
 			<t:Column sortProperty="TipoEquipo" filterProperty="TipoEquipo">
@@ -27,23 +30,51 @@
 
 			<t:Column sortProperty="DescripcionEquipo" filterProperty="DescripcionEquipo">
 				<t:label><Label text="Descripción Equipo" /></t:label>
-				<t:template><Input value="{spModel>DescripcionEquipo}"  editable="{viewModel>/editable}"/></t:template>
+				<t:template><Input value="{spModel>DescEquipo}"  editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 
-			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
+			<t:Column sortProperty="RemuMensual" filterProperty="RemuMensual">
 				<t:label><Label text="Remuneración Mensual" /></t:label>
-				<t:template><Input value="{path:'spModel>ValorMes',formatter:'.formatCurrency'}"  editable="{viewModel>/editable}"/></t:template>
+				<t:template>
+					<HBox alignItems="Center">
+						<Text text="$" class="sapUiTinyMarginEnd"/>
+				<Input
+  value="{
+    path: 'spModel>RemuMensual',
+    type: 'sap.ui.model.type.Float',
+    formatOptions: {
+      groupingEnabled: true,
+      groupingSeparator: '.',
+      decimalSeparator: ','
+    }
+  }"
+/>
+
+
+					</HBox>
+				
+			</t:template>
 			</t:Column>
-		
 				<t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
 				<t:label>
-
 					<Label text="Premio" />
 				</t:label>
 				<t:template>
 					<HBox alignItems="Center">
 						<Text text="$" class="sapUiTinyMarginEnd"/>
-						<Input value="{path:'spModel>Premio',formatter:'.formatCurrency'}" />
+							<Input
+							
+					  value="{
+    path: 'spModel>Premio',
+    type: 'sap.ui.model.type.Float',
+    formatOptions: {
+      groupingEnabled: true,
+      groupingSeparator: '.',
+      decimalSeparator: ','
+    }
+  }"
+/>
+
 					</HBox>
 				</t:template>
 			</t:Column>

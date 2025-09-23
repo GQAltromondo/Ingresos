@@ -5,7 +5,7 @@
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
-      "version": "0.0.15"
+      "version": "0.0.19"
     },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
@@ -96,7 +96,7 @@
       "operaciones": {
         "dataSource": "operaciones",
         "preload": true,
-        "settings": {}
+        "settings": {  "useBatch": false}
       }
     },
     "resources": {
