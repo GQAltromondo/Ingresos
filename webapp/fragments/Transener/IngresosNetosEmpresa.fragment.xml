@@ -5,7 +5,7 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-		<t:Table id="IngresosNetosEmpresa" rows="{model>/data}" visibleRowCount="1" selectionMode="None">
+		<t:Table id="IngresosNetosEmpresa" rows="{AggByNemo>/}"  selectionMode="None">
         	<t:extension>
 		<Bar design="Header">
 			<contentLeft>
@@ -16,28 +16,35 @@
 			<t:columns>
 				<t:Column>
 					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{model>NEMO}" /></t:template>
+					<t:template><Text text="{AggByNemo>Nemo}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Apertura Region / Emplazamiento" /></t:label>
-					<t:template><Text text="{model>ApRegion}" /></t:template>
+					<t:template><Text text="{AggByNemo>ApRegion}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Capacidad de Transporte" /></t:label>
-					<t:template><Text text="{model>CapacidadTransp}" /></t:template>
+					<t:template><Text text="{AggByNemo>totalTrans}" /></t:template>
 				</t:Column>
-				
+					<t:Column>
+					<t:label><Label text="Transformacion" /></t:label>
+					<t:template><Text text="{AggByNemo>totalTrans}" /></t:template>
+				</t:Column>
 				<t:Column>
 					<t:label><Label text="Conexion" /></t:label>
-					<t:template><Text text="{model>Conexion}" /></t:template>
+					<t:template><Text text="{AggByNemo>TotalConexiones}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Reactivo" /></t:label>
-					<t:template><Text text="{model>Reactivo}" /></t:template>
+					<t:template><Text text="{AggByNemo>totalReactivo}" /></t:template>
 				</t:Column>
                 <t:Column>
 					<t:label><Label text="Supervision OyM TTII" /></t:label>
-					<t:template><Text text="{model>Supervision}" /></t:template>
+					<t:template><Text text="{AggByNemo>Supervision}" /></t:template>
+				</t:Column>
+					<t:Column>
+					<t:label><Label text="Total" /></t:label>
+					<t:template><Text text="{AggByNemo>Total}" /></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>

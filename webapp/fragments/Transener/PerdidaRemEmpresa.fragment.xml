@@ -26,7 +26,10 @@
 					<t:label><Label text="Capacidad de Transporte" /></t:label>
 					<t:template><Text text="{model>CapacidadTransp}" /></t:template>
 				</t:Column>
-				
+					<t:Column>
+					<t:label><Label text="Transformacion" /></t:label>
+					<t:template><Text text="{model>Transformacion}" /></t:template>
+				</t:Column>
 				<t:Column>
 					<t:label><Label text="Conexion" /></t:label>
 					<t:template><Text text="{model>Conexion}" /></t:template>
@@ -34,6 +37,10 @@
 				<t:Column>
 					<t:label><Label text="Reactivo" /></t:label>
 					<t:template><Text text="{model>Reactivo}" /></t:template>
+				</t:Column>
+					<t:Column>
+					<t:label><Label text="Total" /></t:label>
+					<t:template><Text text="{model>Total}" /></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>

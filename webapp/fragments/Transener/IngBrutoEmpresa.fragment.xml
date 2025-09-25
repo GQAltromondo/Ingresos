@@ -5,7 +5,7 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-		<t:Table id="IngBrutoEmpresa" rows="{model>/data}" visibleRowCount="1" selectionMode="None">
+		<t:Table id="IngBrutoEmpresa" rows="{AggByNemo>/}" rowMode="Auto" selectionMode="None">
         	<t:extension>
 		<Bar design="Header">
 			<contentLeft>
@@ -14,26 +14,33 @@
 		</Bar>
 	</t:extension>
 			<t:columns>
-				<t:Column>
+				<t:Column width="150px">
 					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{model>NEMO}" /></t:template>
+					<t:template><Text text="{AggByNemo>Nemo}" /></t:template>
 				</t:Column>
 				<t:Column>
 					<t:label><Label text="Apertura Region / Emplazamiento" /></t:label>
-					<t:template><Text text="{model>ApRegion}" /></t:template>
+					<t:template><Text text="{AggByNemo>ApRegion}" /></t:template>
 				</t:Column>
-				<t:Column>
+				<t:Column width="150px">
 					<t:label><Label text="Capacidad de Transporte" /></t:label>
-					<t:template><Text text="{model>CapacidadTransp}" /></t:template>
+					<t:template><Text text="{AggByNemo>totalTrans}" /></t:template>
 				</t:Column>
-				
-				<t:Column>
+				<t:Column width="150px">
+					<t:label><Label text="Transformacion" /></t:label>
+					<t:template><Text text="{AggByNemo>totalTransf}" /></t:template>
+				</t:Column>
+				<t:Column width="150px">
 					<t:label><Label text="Conexion" /></t:label>
-					<t:template><Text text="{model>Conexion}" /></t:template>
+					<t:template><Text text="{AggByNemo>TotalConexiones}" /></t:template>
 				</t:Column>
-				<t:Column>
+				<t:Column width="150px">
 					<t:label><Label text="Reactivo" /></t:label>
-					<t:template><Text text="{model>Reactivo}" /></t:template>
+					<t:template><Text text="{AggByNemo>totalReactivo}" /></t:template>
+				</t:Column>
+			<t:Column width="150px">
+					<t:label><Label text="Total" /></t:label>
+					<t:template><Text text="{AggByNemo>totalNemo}" /></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>

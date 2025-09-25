@@ -1,12 +1,13 @@
 sap.ui.define([
     "sap/ui/core/mvc/Controller",
     "transener/ingresos/utils/ModelHelper",
+    "transener/ingresos/services/AsientosPrevisionales",
     "sap/ui/core/Fragment",
     "sap/ui/export/Spreadsheet",
     "sap/ui/export/library",
     "sap/ui/model/FilterOperator",
 ],
-    function (Controller, ModelHelper, Fragment, Spreadsheet, exportLibrary, FilterOperator) {
+    function (Controller, ModelHelper,AsientosPrevisionales, Fragment, Spreadsheet, exportLibrary, FilterOperator) {
         "use strict";
         const EdmType = exportLibrary.EdmType;
         return Controller.extend("transener.ingresos.controller.Main", {
@@ -50,235 +51,236 @@ sap.ui.define([
 
 
             },
-           onEditSavePress: async function () {
-  const oVM = this.getView().getModel("viewModel");
-  const isEditable = !!oVM.getProperty("/editable");
+            onEditSavePress: async function () {
+                const oVM = this.getView().getModel("viewModel");
+                const isEditable = !!oVM.getProperty("/editable");
 
-  // ==== helpers comunes ====
-  const asArray = (v) => {
-    if (!v) return [];
-    if (Array.isArray(v)) return v;
-    if (v.results && Array.isArray(v.results)) return v.results;
-    return [v];
-  };
-  const hasObs = (row) => {
-    const obs = row?.Observacion ?? row?.Observaciones ?? "";
-    return String(obs).trim().length > 0;
-  };
-  const toDate = (d) => d instanceof Date ? d : (d ? new Date(d) : null);
-  const dateStr = (d) => {
-    const x = toDate(d);
-    if (!x || isNaN(x)) return "";
-    // YYYY-MM-DD
-    return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
-  };
-  const numStr = (v) => {
-    if (v === null || v === undefined || v === "") return "";
-    if (typeof v === "number") return Number.isFinite(v) ? v.toFixed(2) : "";
-    const s = String(v).trim();
-    if (!s) return "";
-    // normaliza "1.234,56" -> 1234.56
-    const normalized = s.includes(",") && s.includes(".")
-      ? s.replace(/\./g, "").replace(",", ".")
-      : s.replace(",", ".");
-    const n = parseFloat(normalized);
-    return isNaN(n) ? s : n.toFixed(2);
-  };
-  const textStr = (v) => String(v ?? "").trim();
-  const moneyOut = (v) => (this._getMoneyString ? this._getMoneyString(v) : v);
+                // ==== helpers comunes ====
+                const asArray = (v) => {
+                    if (!v) return [];
+                    if (Array.isArray(v)) return v;
+                    if (v.results && Array.isArray(v.results)) return v.results;
+                    return [v];
+                };
+                const hasObs = (row) => {
+                    const obs = row?.Observacion ?? row?.Observaciones ?? "";
+                    return String(obs).trim().length > 0;
+                };
+                const toDate = (d) => d instanceof Date ? d : (d ? new Date(d) : null);
+                const dateStr = (d) => {
+                    const x = toDate(d);
+                    if (!x || isNaN(x)) return "";
+                    // YYYY-MM-DD
+                    return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+                };
+                const numStr = (v) => {
+                    if (v === null || v === undefined || v === "") return "";
+                    if (typeof v === "number") return Number.isFinite(v) ? v.toFixed(2) : "";
+                    const s = String(v).trim();
+                    if (!s) return "";
+                    // normaliza "1.234,56" -> 1234.56
+                    const normalized = s.includes(",") && s.includes(".")
+                        ? s.replace(/\./g, "").replace(",", ".")
+                        : s.replace(",", ".");
+                    const n = parseFloat(normalized);
+                    return isNaN(n) ? s : n.toFixed(2);
+                };
+                const textStr = (v) => String(v ?? "").trim();
+                const moneyOut = (v) => (this._getMoneyString ? this._getMoneyString(v) : v);
 
-  // ==== definición de fuentes (IDs, fingerprint y payload) ====
-  const sociedad = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety");
-  const Desde = oVM.getProperty("/fechaDesde");
-  const Hasta = oVM.getProperty("/fechaHasta");
-  const hoy = new Date();
+                // ==== definición de fuentes (IDs, fingerprint y payload) ====
+                const sociedad = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety");
+                const Desde = oVM.getProperty("/fechaDesde");
+                const Hasta = oVM.getProperty("/fechaHasta");
+                const hoy = new Date();
 
-  const sources = [
-    {
-      name: "IngresosSet",
-      model: this.getView().getModel("IngresosEquipos"),
-      rootPath: "/",
-      entityPath: "/IngresosSet",
-      getId: (row) => `${textStr(row.Codigoequipo)}|${textStr(row.Nemo ?? "TRANSENE")}`,
-      // campos que consideramos para saber si "cambió"
-      fingerprint: (row) => [
-        dateStr(row.Fechadesde || hoy),
-        dateStr(row.Fechahasta || hoy),
-        textStr(row.Observaciones ?? row.Observacion ?? "")
-      ].join("|"),
-      toPayload: (row) => ({
-        Empresa: sociedad,
-        Nemo: row.Nemo ?? "TRANSENE",
-        Codigoequipo: row.Codigoequipo,
-        Fechadesde: toDate(row.Fechadesde) || hoy,
-        Fechahasta: toDate(row.Fechahasta) || hoy,
-        Observaciones: row.Observaciones ?? row.Observacion ?? ""
-      })
-    },
-    {
-      name: "EquiposEspeciales",
-      model: this.getView().getModel("EquiposEspeciales"),
-      rootPath: "/",
-      entityPath: "/EquiposEspecialesSet", // ajustá si tu set tiene otro nombre
-      getId: (row) => `${textStr(row.Nemo)}|${textStr(row.Codif)}|${textStr(row.Autom)}`,
-      fingerprint: (row) => [
-        dateStr(row.FechaDesde || Desde),
-        dateStr(row.FechaHasta || Hasta),
-        numStr(row.ValorMes),
-        numStr(row.Premio),
-        textStr(row.Observacion ?? row.Observaciones ?? "")
-      ].join("|"),
-      toPayload: (row) => ({
-        Sociedad: sociedad,
-        Nemo: row.Nemo,
-        TipoEquipo: row.Codif,
-        DescEquipo: row.Autom,
-        FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
-        FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
-        RemuMensual: moneyOut(row.ValorMes),
-        Premio: moneyOut(row.Premio),
-        Observaciones: row.Observacion ?? row.Observaciones ?? ""
-      })
-    },
-    {
-      name: "spModel",
-      model: this.getView().getModel("spModel"),
-      rootPath: "/",
-      entityPath: "/RemunAdicionalSet",
-      getId: (row) => `${textStr(row.Nemo)}|${textStr(row.TipoEquipo)}|${textStr(row.DescEquipo)}`,
-      fingerprint: (row) => [
-        dateStr(row.FechaDesde || Desde),
-        dateStr(row.FechaHasta || Hasta),
-        numStr(row.RemuMensual),
-        numStr(row.Premio),
-        textStr(row.Observacion ?? "")
-      ].join("|"),
-      toPayload: (row) => ({
-        Sociedad: sociedad,
-        Nemo: row.Nemo,
-        TipoEquipo: row.TipoEquipo,
-        DescEquipo: row.DescEquipo,
-        FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
-        FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
-        RemuMensual: moneyOut(row.RemuMensual),
-        Premio: moneyOut(row.Premio),
-        Observacion: row.Observacion ?? ""
-      })
-    }
-  ];
+                const sources = [
+                    {
+                        name: "IngresosSet",
+                        model: this.getView().getModel("IngresosEquipos"),
+                        rootPath: "/",
+                        entityPath: "/IngresosSet",
+                        getId: (row) => `${textStr(row.Codigoequipo)}|${textStr(row.Nemo)}`,
+                        // campos que consideramos para saber si "cambió"
+                        fingerprint: (row) => [
+                            dateStr(row.Fechadesde || hoy),
+                            dateStr(row.Fechahasta || hoy),
+                            textStr(row.Observaciones ?? row.Observacion ?? "")
+                        ].join("|"),
+                        toPayload: (row) => ({
+                            Empresa: sociedad,
+                            Nemo: row.Nemo ?? "TRANSENE",
+                            Codigoequipo: row.Codigoequipo,
+                            Fechadesde: toDate(row.Fechadesde) || hoy,
+                            Fechahasta: toDate(row.Fechahasta) || hoy,
+                            Observaciones: row.Observaciones ?? row.Observacion ?? ""
+                        })
+                    },
+                    {
+                        name: "EquiposEspeciales",
+                        model: this.getView().getModel("EquiposEspeciales"),
+                        rootPath: "/",
+                        entityPath: "/EquiposEspecialesSet", // ajustá si tu set tiene otro nombre
+                        getId: (row) => `${textStr(row.Nemo)}|${textStr(row.Codif)}|${textStr(row.Autom)}`,
+                        fingerprint: (row) => [
+                            dateStr(row.FechaDesde || Desde),
+                            dateStr(row.FechaHasta || Hasta),
+                            numStr(row.ValorMes),
+                            numStr(row.Premio),
+                            textStr(row.Observacion ?? row.Observaciones ?? "")
+                        ].join("|"),
+                        toPayload: (row) => ({
+                            Sociedad: sociedad,
+                            Nemo: row.Nemo,
+                            TipoEquipo: row.Codif,
+                            DescEquipo: row.Autom,
+                            FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
+                            FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
+                            RemuMensual: moneyOut(row.ValorMes),
+                            Premio: moneyOut(row.Premio),
+                            Observaciones: row.Observacion ?? row.Observaciones ?? ""
+                        })
+                    },
+                    {
+                        name: "spModel",
+                        model: this.getView().getModel("spModel"),
+                        rootPath: "/",
+                        entityPath: "/RemunAdicionalSet",
+                        getId: (row) => `${textStr(row.Nemo)}|${textStr(row.TipoEquipo)}|${textStr(row.DescEquipo)}`,
+                        fingerprint: (row) => [
+                            dateStr(row.FechaDesde || Desde),
+                            dateStr(row.FechaHasta || Hasta),
+                            numStr(row.RemuMensual),
+                            numStr(row.Premio),
+                            textStr(row.Observacion ?? "")
+                        ].join("|"),
+                        toPayload: (row) => ({
+                            Sociedad: sociedad,
+                            Nemo: row.Nemo,
+                            TipoEquipo: row.TipoEquipo,
+                            DescEquipo: row.DescEquipo,
+                            Fechadesde: toDate(row.Fechadesde) || toDate(Desde),
+                            Fechahasta: toDate(row.Fechahasta) || toDate(Hasta),
+                            RemuMensual: moneyOut(row.RemuMensual),
+                            Premio: moneyOut(row.Premio),
+                            Observacion: row.Observacion
+                        })
+                    }
+                ];
 
-  // ====== ENTRAR A EDICIÓN: tomar snapshot y salir ======
-  if (!isEditable) {
-    oVM.setProperty("/editable", true);
+                // ====== ENTRAR A EDICIÓN: tomar snapshot y salir ======
+                if (!isEditable) {
+                    oVM.setProperty("/editable", true);
 
-    // creo/lleno snapshot por fuente (mapa id -> fingerprint)
-    const snaps = {};
-    for (const src of sources) {
-      const raw = src.model ? src.model.getProperty(src.rootPath) : null;
-      const rows = asArray(raw);
-      const map = {};
-      rows.forEach((r) => {
-        const id = src.getId(r);
-        if (!id) return;
-        map[id] = src.fingerprint(r);
-      });
-      snaps[src.name] = map;
-    }
-    oVM.setProperty("/_snapshots", snaps);
+                    // creo/lleno snapshot por fuente (mapa id -> fingerprint)
+                    const snaps = {};
+                    for (const src of sources) {
+                        const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+                        const rows = asArray(raw);
+                        const map = {};
+                        rows.forEach((r) => {
+                            const id = src.getId(r);
+                            if (!id) return;
+                            map[id] = src.fingerprint(r);
+                        });
+                        snaps[src.name] = map;
+                    }
+                    oVM.setProperty("/_snapshots", snaps);
 
-    return;
-  }
+                    return;
+                }
 
-  // ====== VALIDACIONES ======
-  if (this._hasInputErrors && this._hasInputErrors().length) {
-    sap.m.MessageBox.warning("Revisá los campos con error antes de guardar.");
-    return;
-  }
+                // ====== VALIDACIONES ======
+                if (this._hasInputErrors && this._hasInputErrors().length) {
+                    sap.m.MessageBox.warning("Revisá los campos con error antes de guardar.");
+                    return;
+                }
 
-  oVM.setProperty("/busy", true);
+                oVM.setProperty("/busy", true);
 
-  try {
-    const oDataModel = this.getOwnerComponent().getModel();
-    const prevSnaps = oVM.getProperty("/_snapshots") || {};
+                try {
+                    const oDataModel = this.getOwnerComponent().getModel();
+                    const prevSnaps = oVM.getProperty("/_snapshots") || {};
 
-    // recolectar payloads solo de filas con Observación **y** cuyo fingerprint cambió
-    const allCreates = [];
-    for (const src of sources) {
-      const raw = src.model ? src.model.getProperty(src.rootPath) : null;
-      const rows = asArray(raw).filter(hasObs);
+                    // recolectar payloads solo de filas con Observación **y** cuyo fingerprint cambió
+                    const allCreates = [];
+                    for (const src of sources) {
+                        const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+                        const rows = asArray(raw).filter(hasObs);
 
-      for (const row of rows) {
-        const id = src.getId(row);
-        const nowFp = src.fingerprint(row);
-        const prevMap = prevSnaps[src.name] || {};
-        const prevFp = prevMap[id];
+                        for (const row of rows) {
+                            const id = src.getId(row);
+                            const nowFp = src.fingerprint(row);
+                            const prevMap = prevSnaps[src.name] || {};
+                            const prevFp = prevMap[id];
 
-        const changed = prevFp !== nowFp; // <-- solo si cambió guardamos
-        if (changed) {
-          allCreates.push({ entityPath: src.entityPath, payload: src.toPayload(row), source: src.name, id });
-        }
-      }
-    }
+                            const changed = prevFp !== nowFp; // <-- solo si cambió guardamos
+                            if (changed) {
+                                allCreates.push({ entityPath: src.entityPath, payload: src.toPayload(row), source: src.name, id });
+                            }
+                        }
+                    }
 
-    if (!allCreates.length) {
-      sap.m.MessageToast.show("No hay cambios para guardar.");
-      oVM.setProperty("/busy", false);
-      return;
-    }
+                    if (!allCreates.length) {
+                        sap.m.MessageToast.show("No hay cambios para guardar.");
+                        oVM.setProperty("/busy", false);
+                        oVM.setProperty("/editable", false);
+                        return;
+                    }
 
-    // ejecutar creates secuenciales
-    const createOne = (item) => new Promise((resolve, reject) => {
-      oDataModel.create(item.entityPath, item.payload, {
-        success: (data) => resolve({ ok: true, item, data }),
-        error: (err) => reject({ ok: false, item, err })
-      });
-    });
+                    // ejecutar creates secuenciales
+                    const createOne = (item) => new Promise((resolve, reject) => {
+                        oDataModel.create(item.entityPath, item.payload, {
+                            success: (data) => resolve({ ok: true, item, data }),
+                            error: (err) => reject({ ok: false, item, err })
+                        });
+                    });
 
-    const results = [];
-    for (const item of allCreates) {
-      try {
-        const r = await createOne(item);
-        results.push(r);
-      } catch (e) {
-        results.push(e);
-      }
-    }
+                    const results = [];
+                    for (const item of allCreates) {
+                        try {
+                            const r = await createOne(item);
+                            results.push(r);
+                        } catch (e) {
+                            results.push(e);
+                        }
+                    }
 
-    const okCount = results.filter(r => r.ok).length;
-    const errItems = results.filter(r => !r.ok);
+                    const okCount = results.filter(r => r.ok).length;
+                    const errItems = results.filter(r => !r.ok);
 
-    if (errItems.length === 0) {
-      sap.m.MessageToast.show(`Registros guardados: ${okCount}`);
-      // actualizo snapshot a estado actual (así futuras comparaciones son correctas)
-      const newSnaps = {};
-      for (const src of sources) {
-        const raw = src.model ? src.model.getProperty(src.rootPath) : null;
-        const rows = asArray(raw);
-        const map = {};
-        rows.forEach((r) => {
-          const id = src.getId(r);
-          if (!id) return;
-          map[id] = src.fingerprint(r);
-        });
-        newSnaps[src.name] = map;
-      }
-      oVM.setProperty("/_snapshots", newSnaps);
+                    if (errItems.length === 0) {
+                        sap.m.MessageToast.show(`Registros guardados: ${okCount}`);
+                        // actualizo snapshot a estado actual (así futuras comparaciones son correctas)
+                        const newSnaps = {};
+                        for (const src of sources) {
+                            const raw = src.model ? src.model.getProperty(src.rootPath) : null;
+                            const rows = asArray(raw);
+                            const map = {};
+                            rows.forEach((r) => {
+                                const id = src.getId(r);
+                                if (!id) return;
+                                map[id] = src.fingerprint(r);
+                            });
+                            newSnaps[src.name] = map;
+                        }
+                        oVM.setProperty("/_snapshots", newSnaps);
 
-      // salgo de edición
-      oVM.setProperty("/editable", false);
-    } else {
-      const detalle = errItems.map(r => `• ${r.item.source} (${r.item.id}) -> ${r.item.entityPath}`).join("\n");
-      sap.m.MessageBox.warning(
-        `Algunos registros no se guardaron (${okCount} OK / ${errItems.length} con error):\n${detalle}`
-      );
-    }
-  } catch (e) {
-    sap.m.MessageBox.error("Error inesperado al guardar. Revisá la consola.");
+                        // salgo de edición
+                        oVM.setProperty("/editable", false);
+                    } else {
+                        const detalle = errItems.map(r => `• ${r.item.source} (${r.item.id}) -> ${r.item.entityPath}`).join("\n");
+                        sap.m.MessageBox.warning(
+                            `Algunos registros no se guardaron (${okCount} OK / ${errItems.length} con error):\n${detalle}`
+                        );
+                    }
+                } catch (e) {
+                    sap.m.MessageBox.error("Error inesperado al guardar. Revisá la consola.");
     /* opcional */ console.error(e);
-  } finally {
-    oVM.setProperty("/busy", false);
-  }
-},
+                } finally {
+                    oVM.setProperty("/busy", false);
+                }
+            },
 
 
             loadData: async function () {
@@ -319,10 +321,10 @@ sap.ui.define([
                     new sap.ui.model.Filter("Sociedad", sap.ui.model.FilterOperator.EQ, sSociety)
                 ];
                 if (sFechaDesde) {
-                    aFiltersEquipAdic.push(new sap.ui.model.Filter("FechaDesde", sap.ui.model.FilterOperator.GE, sFechaDesde));
+                    aFiltersEquipAdic.push(new sap.ui.model.Filter("Fechadesde", sap.ui.model.FilterOperator.GE, sFechaDesde));
                 }
                 if (sFechaHasta) {
-                    aFiltersEquipAdic.push(new sap.ui.model.Filter("FechaHasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
+                    aFiltersEquipAdic.push(new sap.ui.model.Filter("Fechahasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
                 }
 
                 try {
@@ -404,7 +406,7 @@ sap.ui.define([
 
                         totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                         totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
-                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
+                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.RemuMensual || 0), 0)
                     }
 
 
@@ -435,6 +437,7 @@ sap.ui.define([
                     console.error(error);
                 } finally {
                     sap.ui.core.BusyIndicator.hide();
+                    this._buildAggregatesFromIngresosEquipos()
                 }
             },
 
@@ -741,7 +744,7 @@ sap.ui.define([
 
                 oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
             },
-                onExportEquiposEspecialesAdic: function () {
+            onExportEquiposEspecialesAdic: function () {
                 const oModel = ModelHelper.getModel(this.getView(), "spModel");
                 const aData = oModel.getProperty("/");
 
@@ -941,331 +944,11 @@ sap.ui.define([
             },
 
             onGenerarAsiento: function () {
-                this.onGenerarAsientoIngresos()
-                this.onGenerarAsientoPerdidas()
-                this.onGenerarAsientoPremio()
-            },
-            onGenerarAsientoIngresos: function () {
-                const oView = this.getView();
+                AsientosPrevisionales.generarAsientoIngresos(this.getView());
+                AsientosPrevisionales.generarAsientoPerdidas(this.getView());
+                 AsientosPrevisionales.generarAsientoPremio(this.getView());
+                            },
 
-                // ===== helpers =====
-                const toNumber = (v) => {
-                    if (v == null) return 0;
-                    if (typeof v === "number") return isNaN(v) ? 0 : v;
-                    const s = String(v).trim();
-                    if (!s) return 0;
-                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
-                    const n = parseFloat(out);
-                    return isNaN(n) ? 0 : n;
-                };
-                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-                const monthFromISO = (s) => s ? s.split("-")[1] : "";
-                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
-
-                // ===== datos de origen =====
-                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
-                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                let aData = []
-                if (sociedad === "300") {
-                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
-                    aData = [...aTiba, ...aIngresos];
-
-                } else {
-                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                }
-                if (!aData.length) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const hoy = new Date();
-                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
-                const BUDAT = formatDMY(hoy);
-                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
-
-                // Filtrar solo los que cumplen condiciones
-                const aValidItems = aData.filter(item => {
-                    const debe = toNumber(item.RemBruta);
-                    return (debe > 0 && !!item.Cebe);
-                });
-
-                if (!aValidItems.length) {
-                    sap.m.MessageToast.show("No hay ítems válidos con Cebe y RemNeta > 0.");
-                    return;
-                }
-
-                // Calcular haber como suma de los Debe
-                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.RemBruta), 0);
-
-                // ===== CABECERA =====
-                const headerBlock = [
-                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
-                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
-                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
-                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
-                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
-                ];
-
-                // ===== DETALLE =====
-                const detailBlock = [
-                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
-                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
-                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
-                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
-                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
-                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
-                    // Haber total
-                    [sociedad, "", "Prevision Ingresos Brutos total", "", totalRem,
-                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
-                ];
-
-                // Debe por cada item válido
-                aValidItems.forEach((item) => {
-                    const debe = toNumber(item.RemBruta);
-                    const hkont = item.CtaIngBruto || "";
-                    const sgtxt = ("Ingresos Brutos Equipo " + (item.Codigoequipo || "")).substring(0, 50);
-
-                    detailBlock.push([
-                        sociedad, hkont, sgtxt, debe, "",
-                        "", "", "CX", "", "", item.Cebe || "", "",
-                        "", "", "", "", "", "", "", "", "", ""
-                    ]);
-                });
-
-                // ===== XLSX =====
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
-
-                // Pegar bloques con offset
-                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
-                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
-
-                // Definir anchos
-                ws["!cols"] = Array(22).fill({ wch: 16 });
-
-                XLSX.utils.book_append_sheet(wb, ws, "Data");
-                const nombre = `Asiento_Previsional_IngBruto_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
-                XLSX.writeFile(wb, nombre);
-
-                sap.m.MessageToast.show("Exportacion Asiento Ingresos Brutos generado");
-            },
-            onGenerarAsientoPerdidas: function () {
-                const oView = this.getView();
-
-                // ===== helpers =====
-                const toNumber = (v) => {
-                    if (v == null) return 0;
-                    if (typeof v === "number") return isNaN(v) ? 0 : v;
-                    const s = String(v).trim();
-                    if (!s) return 0;
-                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
-                    const n = parseFloat(out);
-                    return isNaN(n) ? 0 : n;
-                };
-                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-                const monthFromISO = (s) => s ? s.split("-")[1] : "";
-                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
-
-                // ===== datos de origen =====
-                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
-                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                let aData = []
-                if (sociedad === "300") {
-                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
-                    aData = [...aTiba, ...aIngresos];
-
-                } else {
-                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                }
-                if (!aData.length) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                if (!aData.length) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const hoy = new Date();
-                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
-                const BUDAT = formatDMY(hoy);
-                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
-
-                // Filtrar solo los que cumplen condiciones
-                const aValidItems = aData.filter(item => {
-                    const debe = toNumber(item.Perdida);
-                    return (debe > 0 && !!item.Cebe);
-                });
-
-                if (!aValidItems.length) {
-                    sap.m.MessageToast.show("No hay datos para calcular Perdidas.");
-                    return;
-                }
-
-                // Calcular haber como suma de los Debe
-                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.Perdida), 0);
-
-                // ===== CABECERA =====
-                const headerBlock = [
-                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
-                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
-                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
-                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
-                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
-                ];
-
-                // ===== DETALLE =====
-                const detailBlock = [
-                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
-                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
-                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
-                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
-                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
-                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
-                    // Haber total
-                    [sociedad, "", "Provision Perdida de Remuneracion", "", totalRem,
-                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
-                ];
-
-                // Debe por cada item válido
-                aValidItems.forEach((item) => {
-                    const debe = toNumber(item.Perdida);
-                    const hkont = item.CtaPerdRem || "";
-                    const sgtxt = ("Perdida de Remunerácion Equipo " + (item.Codigoequipo || "")).substring(0, 50);
-
-                    detailBlock.push([
-                        sociedad, hkont, sgtxt, debe, "",
-                        "", "", "CX", "", "", item.Cebe || "", "",
-                        "", "", "", "", "", "", "", "", "", ""
-                    ]);
-                });
-
-                // ===== XLSX =====
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
-
-                // Pegar bloques con offset
-                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
-                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
-
-                // Definir anchos
-                ws["!cols"] = Array(22).fill({ wch: 16 });
-
-                XLSX.utils.book_append_sheet(wb, ws, "Data");
-                const nombre = `Asiento_Previsional_Perdida_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
-                XLSX.writeFile(wb, nombre);
-
-                sap.m.MessageToast.show("Exportacion Asiento Perdidas generado");
-            },
-            onGenerarAsientoPremio: function () {
-                const oView = this.getView();
-
-                // ===== helpers =====
-                const toNumber = (v) => {
-                    if (v == null) return 0;
-                    if (typeof v === "number") return isNaN(v) ? 0 : v;
-                    const s = String(v).trim();
-                    if (!s) return 0;
-                    const out = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".") : s.replace(",", ".");
-                    const n = parseFloat(out);
-                    return isNaN(n) ? 0 : n;
-                };
-                const formatDMY = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
-                const monthFromISO = (s) => s ? s.split("-")[1] : "";
-                const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
-
-                // ===== datos de origen =====
-                const sociedad = ModelHelper.getModel(oView, "Empresa").getProperty("/selectedSociety");
-                const fecha = ModelHelper.getModel(oView, "viewModel").getProperty("/fechaDesde");
-                let aData = []
-                if (sociedad === "300") {
-                    const aTiba = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                    const aIngresos = ModelHelper.getModel(oView, "IngresosEquiposTIBA").getData() || [];
-                    aData = [...aTiba, ...aIngresos];
-
-                } else {
-                    aData = ModelHelper.getModel(oView, "IngresosEquipos").getData() || [];
-                }
-                if (!aData.length) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-
-                const hoy = new Date();
-                const BLDAT = formatDMY(hoy);  // ej. "16.09.2025"
-                const BUDAT = formatDMY(hoy);
-                const MONAT = monthFromISO(hoy.toISOString().slice(0, 10));
-
-                // Filtrar solo los que cumplen condiciones
-                const aValidItems = aData.filter(item => {
-                    const debe = toNumber(item.Premio);
-                    return (debe > 0 && !!item.Cebe);
-                });
-
-                if (!aValidItems.length) {
-                    sap.m.MessageToast.show("No hay datos para calcular Premios.");
-                    return;
-                }
-
-                // Calcular haber como suma de los Debe
-                const totalRem = aValidItems.reduce((sum, item) => sum + toNumber(item.Premio), 0);
-
-                // ===== CABECERA =====
-                const headerBlock = [
-                    ["BUKRS", "BLART", "BLDAT", "BUDAT", "MONAT", "BKTXT", "WAERS", "LDGRP", "KURSF_EXT", "WWERT", "XBLNR", "PARGB_HDR", "XMWST"],
-                    ["*Sociedad (4)", "*Tipo de asiento contable (2)", "*Fecha de registro diario", "*Fecha de contabilización", "Mes contable (2)",
-                        "Texto de cabecera del documento (25)", "*Moneda de transacción (5)", "Grupo ledgers (4)", "Tipo de cambio (12)",
-                        "Fecha de conversión de moneda", "Número de documento de referencia (16)", "División del interlocutor (4)", "¿Calcular impuesto automáticamente? (1)"],
-                    [sociedad, "", BLDAT, BUDAT, MONAT, "ProvIngresosTotal" + MONAT + "2025", "ARS", "0L", "", "", "PROV INGRESOS", "", ""]
-                ];
-
-                // ===== DETALLE =====
-                const detailBlock = [
-                    ["BUKRS", "HKONT", "SGTXT", "WRSOL", "WRHAB", "DMBTR", "DMBE2", "MWSKZ", "TXJCD", "KOSTL", "PRCTR", "AUFNR",
-                        "PS_POSID", "VALUT", "HBKID", "HKTID", "ZUONR", "VBUND", "SEGMENT", "NPLNR", "VORNR"],
-                    ["Sociedad (4)", "Cuenta de mayor (10)", "Texto posición (50)", "Cargo (Debe)", "Haber", "Importe en moneda de sociedad",
-                        "Importe en segunda moneda local (ML2)", "Indicador de IVA (2)", "Domicilio fiscal (15)", "Centro de coste (10)", "Centro de beneficio (10)",
-                        "Número de orden (12)", "Elemento PEP (24)", "Fecha valor", "Banco propio (5)", "Cuenta banco propio (5)", "Número de asignación (18)",
-                        "Sociedad asociada (6)", "Segmento (10)", "Grafo (12)", "Nº Operación (4)"],
-                    // Haber total
-                    [sociedad, "", "Provision Premios", "", totalRem,
-                        "", "", "CX", "", "", "", "", "", "", "", "", "", "", "", "", ""]
-                ];
-
-                // Debe por cada item válido
-                aValidItems.forEach((item) => {
-                    const debe = toNumber(item.Premio);
-                    const hkont = item.CtaPremio || "6110104";
-                    const sgtxt = ("Premio Equipo " + (item.Codigoequipo || "")).substring(0, 50);
-
-                    detailBlock.push([
-                        sociedad, hkont, sgtxt, debe, "",
-                        "", "", "CX", "", "", item.Cebe || "", "",
-                        "", "", "", "", "", "", "", "", "", ""
-                    ]);
-                });
-
-                // ===== XLSX =====
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.aoa_to_sheet([[]]); // hoja vacía
-
-                // Pegar bloques con offset
-                XLSX.utils.sheet_add_aoa(ws, headerBlock, { origin: { r: 7, c: 1 } });
-                XLSX.utils.sheet_add_aoa(ws, detailBlock, { origin: { r: 13, c: 1 } });
-
-                // Definir anchos
-                ws["!cols"] = Array(22).fill({ wch: 16 });
-
-                XLSX.utils.book_append_sheet(wb, ws, "Data");
-                const nombre = `Asiento_Previsional_Premio_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
-                XLSX.writeFile(wb, nombre);
-
-                sap.m.MessageToast.show("Exportacion Asiento Premios generado");
-            },
             onOpenFilterDialog: function () {
                 if (!this._oFilterDialog) {
                     this._oFilterDialog = sap.ui.xmlfragment(
@@ -1346,18 +1029,22 @@ sap.ui.define([
                 // ========= 2) Nemo (MultiComboBox con selectedKeys) =========
                 const aNemos = Array.isArray(data?.Nemo) ? data.Nemo : [];
                 if (aNemos.length) {
-                    const aOr = aNemos.map(k => new Filter("Nemo", FilterOperator.EQ, k)); // cambia "Nemo" por "NemoId" si aplica
-                    aFilters.push(new Filter({ filters: aOr, and: false })); // OR
+                    const aOr = aNemos.map(k => new Filter("Nemo", FilterOperator.EQ, k));
+                    aFilters.push(new Filter({ filters: aOr, and: false }));
                 }
 
                 // ========= 3) Textuales =========
-                // TipoEquipo -> Contains
+
                 _pushTextContains("Tipoequipo", data?.Tipoequipo);
 
-                // Equipo (Tplnr) -> Contains
-                _pushTextContains("Tplnr", data?.Tplnr);
 
-                // Observ -> Contains
+                _pushTextContains("Codigoequipo", data?.Tplnr);
+
+                _pushTextContains("Bde", data?.Bde);
+
+                _pushTextContains("IdPagotran", data?.IdPagotran);
+
+
                 _pushTextContains("Observ", data?.Observ);
 
                 // ========= 4) Tensión (si viene número => EQ; si no => Contains) =========
@@ -1460,5 +1147,113 @@ sap.ui.define([
                     Region: ""
                 };
             },
+            // En tu Controller
+            _buildAggregatesFromIngresosEquipos: function ({ sumField = "RemBruta", modelName = "IngresosEquipos" } = {}) {
+                const oModel = this.getView().getModel(modelName);
+                const JSONModel = sap.ui.model.json.JSONModel;
+
+                // ===== helpers =====
+                const asArray = (v) => {
+                    if (!v) return [];
+                    if (Array.isArray(v)) return v;
+                    if (v.results && Array.isArray(v.results)) return v.results;
+                    return [v];
+                };
+                const normalize = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+
+                const toNumber = (v) => {
+                    if (v === null || v === undefined || v === "") return 0;
+                    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+                    const s = String(v).trim();
+                    if (!s) return 0;
+                    // soporta "1.234,56" o "1234,56" o "1234.56"
+                    const normalized = s.includes(",") && s.includes(".")
+                        ? s.replace(/\./g, "").replace(",", ".")
+                        : s.replace(",", ".");
+                    const n = parseFloat(normalized);
+                    return Number.isFinite(n) ? n : 0;
+                };
+
+                // Clasificador por TipoEquipo -> bucket
+                const bucketOf = (tipo) => {
+                    const t = normalize(tipo);
+                    if (t.startsWith("TRA")) return "Transf";                 // Transformador/Transf...
+                    if (t.includes("REC")) return "Reactivo";                 // Reactivo
+                    if ((t.includes("LIN") || t.includes("LINEA")) && !t.startsWith("TRANSF")) return "Trans"; // Línea/Transmisión
+                    if (t.includes("CON")) return "Conexiones";               // Conexiones
+                    return null; // ignora otros tipos
+                };
+
+                // ===== datos =====
+                const rows = asArray(oModel.getProperty("/"));
+                const agg = new Map(); // key: Nemo -> { Nemo, totalTransf, totalReactivo, totalTrans, TotalConexiones, totalNemo }
+
+                for (const r of rows) {
+                    const nemo = String(r?.Nemo ?? "").trim() || "---";
+                    const tipo = r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo;
+                    const bucket = bucketOf(tipo);
+                    if (!bucket) continue;
+
+                    const val = toNumber(r?.[sumField]) || 0;
+
+                    if (!agg.has(nemo)) {
+                        agg.set(nemo, {
+                            Nemo: nemo,
+                            totalTransf: 0,
+                            totalReactivo: 0,
+                            totalTrans: 0,
+                            TotalConexiones: 0,
+                            totalNemo: 0
+                        });
+                    }
+                    const node = agg.get(nemo);
+                    if (bucket === "Transf") node.totalTransf += val;
+                    if (bucket === "Reactivo") node.totalReactivo += val;
+                    if (bucket === "Trans") node.totalTrans += val;
+                    if (bucket === "Conexiones") node.TotalConexiones += val;
+
+                    // podés acumular totalNemo on-the-fly o recalcular luego; dejo recalculo abajo para robustez
+                }
+
+                // arrays finales (ordenados por Nemo) + cálculo del total por NEMO
+                const summary = Array.from(agg.values())
+                    .map(n => ({
+                        ...n,
+                        totalNemo: (n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.TotalConexiones || 0)
+                    }))
+                    .sort((a, b) => a.Nemo.localeCompare(b.Nemo, undefined, { numeric: true }));
+
+                const only = (field) => summary.map(({ Nemo, [field]: v }) => ({ Nemo, [field]: v }));
+
+                // (opcional) gran total global
+                const grandTotals = summary.reduce((acc, n) => ({
+                    totalTransf: acc.totalTransf + n.totalTransf,
+                    totalReactivo: acc.totalReactivo + n.totalReactivo,
+                    totalTrans: acc.totalTrans + n.totalTrans,
+                    TotalConexiones: acc.TotalConexiones + n.TotalConexiones,
+                    totalNemo: acc.totalNemo + n.totalNemo
+                }), { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
+
+                // seteo de modelos en la vista
+                this.getView().setModel(new JSONModel(summary), "AggByNemo");                 // Nemo + 4 totales + totalNemo
+                this.getView().setModel(new JSONModel(only("totalTransf")), "AggTransf");     // solo Transf
+                this.getView().setModel(new JSONModel(only("totalReactivo")), "AggReactivo"); // solo Reactivo
+                this.getView().setModel(new JSONModel(only("totalTrans")), "AggTrans");       // solo Trans
+                this.getView().setModel(new JSONModel(only("TotalConexiones")), "AggConexiones"); // solo Conexiones
+                this.getView().setModel(new JSONModel(only("totalNemo")), "AggNemoTotal");    // solo total por NEMO
+                this.getView().setModel(new JSONModel(grandTotals), "AggGrandTotals");        // gran total (opcional)
+
+                return summary; // por si querés usarlo luego
+            },
+
+
+            // Ejemplo de uso (cuando quieras regenerar los modelos)
+            rebuildAggModels: function () {
+                this._buildAggregatesFromIngresosEquipos({
+                    sumField: "RemBruta",     // <-- cambiá por tu campo numérico a sumar (p.ej. "Importe", "Horas", etc.)
+                    modelName: "IngresosEquipos"
+                });
+            }
+
         });
     });
