@@ -4,12 +4,12 @@ sap.ui.define([
     "transener/ingresos/services/AsientosPrevisionales",
     "sap/ui/core/Fragment",
     "sap/ui/export/Spreadsheet",
-    "sap/ui/export/library",
     "sap/ui/model/FilterOperator",
+    "sap/ui/model/Filter"
 ],
-    function (Controller, ModelHelper,AsientosPrevisionales, Fragment, Spreadsheet, exportLibrary, FilterOperator) {
+    function (Controller, ModelHelper,AsientosPrevisionales, Fragment, Spreadsheet, Filter, FilterOperator) {
         "use strict";
-        const EdmType = exportLibrary.EdmType;
+        
         return Controller.extend("transener.ingresos.controller.Main", {
             onInit: function () {
                 const oView = this.getView()
@@ -298,33 +298,33 @@ sap.ui.define([
                 const formatDate = (date) => date ? oDateFormat.format(new Date(date)) : null;
 
                 const aFiltersIngresos = [
-                    new sap.ui.model.Filter("Empresa", sap.ui.model.FilterOperator.EQ, sSociety)
+                    new Filter("Empresa", FilterOperator.EQ, sSociety)
                 ];
                 if (sFechaDesde) {
-                    aFiltersIngresos.push(new sap.ui.model.Filter("Fechadesde", sap.ui.model.FilterOperator.GE, formatDate(sFechaDesde)));
+                    aFiltersIngresos.push(new Filter("Fechadesde", FilterOperator.GE, formatDate(sFechaDesde)));
                 }
                 if (sFechaHasta) {
-                    aFiltersIngresos.push(new sap.ui.model.Filter("Fechahasta", sap.ui.model.FilterOperator.LE, formatDate(sFechaHasta)));
+                    aFiltersIngresos.push(new Filter("Fechahasta", FilterOperator.LE, formatDate(sFechaHasta)));
                 }
 
                 const aFiltersAutoSP = [
-                    new sap.ui.model.Filter("Bukrs", sap.ui.model.FilterOperator.EQ, sSociety)
+                    new Filter("Bukrs", FilterOperator.EQ, sSociety)
                 ];
                 if (sFechaDesde) {
-                    aFiltersAutoSP.push(new sap.ui.model.Filter("Fechausodesde", sap.ui.model.FilterOperator.GE, sFechaDesde));
+                    aFiltersAutoSP.push(new Filter("Fechausodesde", FilterOperator.GE, sFechaDesde));
                 }
                 if (sFechaHasta) {
-                    aFiltersAutoSP.push(new sap.ui.model.Filter("Fechausohasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
+                    aFiltersAutoSP.push(new Filter("Fechausohasta", FilterOperator.LE, sFechaHasta));
                 }
 
                 const aFiltersEquipAdic = [
-                    new sap.ui.model.Filter("Sociedad", sap.ui.model.FilterOperator.EQ, sSociety)
+                    new Filter("Sociedad", FilterOperator.EQ, sSociety)
                 ];
                 if (sFechaDesde) {
-                    aFiltersEquipAdic.push(new sap.ui.model.Filter("Fechadesde", sap.ui.model.FilterOperator.GE, sFechaDesde));
+                    aFiltersEquipAdic.push(new Filter("Fechadesde", FilterOperator.GE, sFechaDesde));
                 }
                 if (sFechaHasta) {
-                    aFiltersEquipAdic.push(new sap.ui.model.Filter("Fechahasta", sap.ui.model.FilterOperator.LE, sFechaHasta));
+                    aFiltersEquipAdic.push(new Filter("Fechahasta", FilterOperator.LE, sFechaHasta));
                 }
 
                 try {
@@ -652,7 +652,7 @@ sap.ui.define([
 
                 ];
 
-                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                const oSpreadsheet = new Spreadsheet({
                     workbook: {
                         columns: aColumns
                     },
@@ -704,7 +704,7 @@ sap.ui.define([
                     { label: "Observaciones", property: "Observaciones", type: "string" }
                 ];
 
-                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                const oSpreadsheet = new Spreadsheet({
                     workbook: { columns: aColumns },
                     dataSource: aExportData,   // 🔹 usar los datos preprocesados
                     fileName: "IngresosPorEquipo.xlsx",
@@ -733,7 +733,7 @@ sap.ui.define([
 
                 ];
 
-                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                const oSpreadsheet = new Spreadsheet({
                     workbook: {
                         columns: aColumns
                     },
@@ -763,7 +763,7 @@ sap.ui.define([
 
                 ];
 
-                const oSpreadsheet = new sap.ui.export.Spreadsheet({
+                const oSpreadsheet = new Spreadsheet({
                     workbook: {
                         columns: aColumns
                     },

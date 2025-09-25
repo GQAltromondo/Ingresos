@@ -223,7 +223,7 @@ sap.ui.define(["transener/ingresos/utils/ModelHelper"], function (ModelHelper) {
 
     const nombre = `Asiento_Previsional_IngBruto_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
     XLSX.writeFile(wb, nombre);
-    sap.m.MessageToast.show("Exportación Asiento Ingresos Brutos generado (formato y textos unificados).");
+    sap.m.MessageToast.show("Exportación Asiento Ingresos Brutos generado");
   }
 
   function generarAsientoPerdidas(oView) {
@@ -299,7 +299,7 @@ sap.ui.define(["transener/ingresos/utils/ModelHelper"], function (ModelHelper) {
 
     const nombre = `Asiento_Previsional_Perdida_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
     XLSX.writeFile(wb, nombre);
-    sap.m.MessageToast.show("Exportacion Asiento Perdidas generado (formato y textos unificados).");
+    sap.m.MessageToast.show("Exportacion Asiento Perdidas generado");
   }
 
   function generarAsientoPremio(oView) {
@@ -375,7 +375,7 @@ sap.ui.define(["transener/ingresos/utils/ModelHelper"], function (ModelHelper) {
 
     const nombre = `Asiento_Previsional_Premio_${hoy.getFullYear()}${pad2(hoy.getMonth() + 1)}.xlsx`;
     XLSX.writeFile(wb, nombre);
-    sap.m.MessageToast.show("Exportacion Asiento Premios generado (formato y textos unificados).");
+    sap.m.MessageToast.show("Exportacion Asiento Premios generado");
   }
 
   /***** ===================== API DEL SERVICIO ===================== *****/
