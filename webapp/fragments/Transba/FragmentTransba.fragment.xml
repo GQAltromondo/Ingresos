@@ -22,10 +22,17 @@
                     </VBox>
                 </IconTabFilter>
                 <IconTabFilter text="Resumen">
+                                 <ScrollContainer
+    horizontal="true"
+    vertical="false"
+    height="auto"
+    width="100%"
+    focusable="false">
                     <VBox >
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaSTDT" type="XML" class="sapUiMediumMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transba.ResumenTransbaTIBA" type="XML"/>         
                     </VBox>
+                    </ScrollContainer>
                 </IconTabFilter>
             </items>
         </IconTabBar>

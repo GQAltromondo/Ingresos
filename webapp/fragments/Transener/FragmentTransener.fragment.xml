@@ -23,11 +23,19 @@
                 </IconTabFilter>
                 <IconTabFilter text="Resumen">
                     <VBox >
-                        <HBox  class="sapUiSmallMarginBottom">
-                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngBrutoEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
-                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.PerdidaRemEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
-                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngresosNetosEmpresa" type="XML"/>
-                        </HBox>
+                      <ScrollContainer
+    horizontal="true"
+    vertical="false"
+    height="auto"
+    width="100%"
+    focusable="false">
+    <HBox class="sapUiSmallMarginBottom">
+        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngBrutoEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
+        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.PerdidaRemEmpresa" type="XML" class="sapUiMediumMarginEnd"/>
+        <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngresosNetosEmpresa" type="XML"/>
+    </HBox>
+</ScrollContainer>
+
                         <HBox width="50%" >
                             <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspecialesEmpresa" type="XML" />
                         </HBox>

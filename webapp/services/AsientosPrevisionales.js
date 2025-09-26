@@ -615,7 +615,7 @@ async function generarAsientoDesdeTemplate(oView, { tipo, templateUrl, file, bas
   const HEADER_ROW_VALUES = 10; // fila de valores
   const DETAIL_FIRST_DATA = 16; // primera fila de datos
   const COL = { // índice 1-based
-    BUKRS: 2, BLART: 3, BLDAT: 4, BUDAT: 5, MONAT: 6, BKTXT: 7, WAERS: 8,MWSKZ:9,
+    BUKRS: 2, BLART: 3, BLDAT: 4, BUDAT: 5, MONAT: 6, BKTXT: 7, WAERS: 8,LDGRP:9,MWSKZ:9,XBLNR:12,
     HKONT: 3, SGTXT: 4, WRSOL: 5, WRHAB: 6, DMBTR: 7, DMBE2: 8, KOSTL: 10, PCTR:12
   };
 
@@ -666,6 +666,8 @@ async function generarAsientoDesdeTemplate(oView, { tipo, templateUrl, file, bas
     `ProvIngresosTotal${MONAT}2025`;
   setCell(HEADER_ROW_VALUES, COL.BKTXT, bkxt);
   setCell(HEADER_ROW_VALUES, COL.WAERS, "ARS");
+  setCell(HEADER_ROW_VALUES,COL.LDGRP,"0L");
+  setCell(HEADER_ROW_VALUES,COL.XBLNR,"PROV INGRESOS");
 
   // ---- DETALLE
   let row = DETAIL_FIRST_DATA;

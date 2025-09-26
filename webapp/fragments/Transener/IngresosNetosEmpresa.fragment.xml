@@ -5,46 +5,49 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-		<t:Table id="IngresosNetosEmpresa" rows="{AggByNemo>/}"  selectionMode="None">
+		<t:Table id="IngresosNetosEmpresa" rows="{ResumenPremio>/}" rowMode="Fixed" selectionMode="None">
         	<t:extension>
 		<Bar design="Header">
 			<contentLeft>
 				<Title text="Ingresos Netos por Empresa" level="H3" />
 			</contentLeft>
+				<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportResumenIngNetoEquipos"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 			<t:columns>
-				<t:Column>
+					<t:Column width="150px">
 					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{AggByNemo>Nemo}" /></t:template>
+					<t:template><Text text="{ResumenPremio>Nemo}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Apertura Region / Emplazamiento" /></t:label>
-					<t:template><Text text="{AggByNemo>ApRegion}" /></t:template>
+					<t:Column width="150px">
+					<t:label><Label text="Apertura Region / Emplazamiento" wrapping="true" textAlign="Center" /></t:label>
+					<t:template><Text text="{ResumenPremio>ApRegion}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Capacidad de Transporte" /></t:label>
-					<t:template><Text text="{AggByNemo>totalTrans}" /></t:template>
+					<t:Column width="150px">
+					<t:label><Label text="Capacidad de Transporte" wrapping="true" textAlign="Center" /></t:label>
+					<t:template><Text text="{ResumenPremio>totalTrans}" /></t:template>
 				</t:Column>
-					<t:Column>
-					<t:label><Label text="Transformacion" /></t:label>
-					<t:template><Text text="{AggByNemo>totalTrans}" /></t:template>
+						<t:Column width="150px">
+					<t:label><Label text="Transformacion" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenPremio>totalTrans}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Conexion" /></t:label>
-					<t:template><Text text="{AggByNemo>TotalConexiones}" /></t:template>
+					<t:Column width="150px">
+					<t:label><Label text="Conexion" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenPremio>TotalConexiones}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Reactivo" /></t:label>
-					<t:template><Text text="{AggByNemo>totalReactivo}" /></t:template>
+					<t:Column width="150px">
+					<t:label><Label text="Reactivo" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenPremio>totalReactivo}" /></t:template>
 				</t:Column>
-                <t:Column>
-					<t:label><Label text="Supervision OyM TTII" /></t:label>
-					<t:template><Text text="{AggByNemo>Supervision}" /></t:template>
+                	<t:Column width="150px">
+					<t:label><Label text="Supervision OyM TTII" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenPremio>Supervision}" /></t:template>
 				</t:Column>
-					<t:Column>
-					<t:label><Label text="Total" /></t:label>
-					<t:template><Text text="{AggByNemo>Total}" /></t:template>
+						<t:Column width="150px">
+					<t:label><Label text="Total" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenPremio>totalNemo}" /></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>
