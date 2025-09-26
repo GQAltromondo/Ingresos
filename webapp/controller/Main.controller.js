@@ -7,9 +7,9 @@ sap.ui.define([
     "sap/ui/model/FilterOperator",
     "sap/ui/model/Filter"
 ],
-    function (Controller, ModelHelper,AsientosPrevisionales, Fragment, Spreadsheet, Filter, FilterOperator) {
+    function (Controller, ModelHelper, AsientosPrevisionales, Fragment, Spreadsheet, FilterOperator, Filter) {
         "use strict";
-        
+
         return Controller.extend("transener.ingresos.controller.Main", {
             onInit: function () {
                 const oView = this.getView()
@@ -944,10 +944,28 @@ sap.ui.define([
             },
 
             onGenerarAsiento: function () {
-                AsientosPrevisionales.generarAsientoIngresos(this.getView());
-                AsientosPrevisionales.generarAsientoPerdidas(this.getView());
-                 AsientosPrevisionales.generarAsientoPremio(this.getView());
-                            },
+                const compName = this.getOwnerComponent().getMetadata().getName(); // ej: "transener.ingresos.Component"
+const ns = compName.replace(/\.Component$/, "").replace(/\./g, "/");
+const templateUrl = sap.ui.require.toUrl(`${ns}/templates/AsientoTemplate.xlsx`);
+
+                AsientosPrevisionales.generarAsientoDesdeTemplate(this.getView(), {
+                    tipo: "ingresos",
+                    templateUrl
+                });
+                  AsientosPrevisionales.generarAsientoDesdeTemplate(this.getView(), {
+                    tipo: "perdidas",
+                    templateUrl
+                });
+                  AsientosPrevisionales.generarAsientoDesdeTemplate(this.getView(), {
+                    tipo: "premios",
+                    templateUrl
+                });
+           
+
+                // AsientosPrevisionales.generarAsientoIngresos(this.getView());
+                // AsientosPrevisionales.generarAsientoPerdidas(this.getView());
+                // AsientosPrevisionales.generarAsientoPremio(this.getView());
+            },
 
             onOpenFilterDialog: function () {
                 if (!this._oFilterDialog) {

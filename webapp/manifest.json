@@ -5,7 +5,7 @@
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "applicationVersion": {
-      "version": "0.0.21"
+      "version": "0.0.22"
     },
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
@@ -105,10 +105,9 @@
           "uri": "css/style.css"
         }
       ],"js": [
-    {
-      "uri": "libs/xlsx.full.min.js"
-    }
-  ]
+      { "uri": "libs/xlsx.full.min.js" },   
+      { "uri": "libs/exceljs.min.js" }     
+    ]
     },
     "routing": {
       "config": {
