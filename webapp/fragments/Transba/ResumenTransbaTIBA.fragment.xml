@@ -11,6 +11,9 @@
 			<contentLeft>
 				<Title text="Ingresos Brutos por Empresa TIBA" level="H3" />
 			</contentLeft>
+			<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportIngBrutoTIBA"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 		<t:columns>
@@ -53,6 +56,9 @@
 			<contentLeft>
 				<Title text="Perdida de Remuneracion por Empresa TIBA" level="H3" />
 			</contentLeft>
+			<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportPerdidaTIBA"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 		<t:columns>
@@ -95,6 +101,9 @@
 			<contentLeft>
 				<Title text="Ingresos Netos por Empresa TIBA" level="H3" />
 			</contentLeft>
+			<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportIngNetosTIBA"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 		<t:columns>

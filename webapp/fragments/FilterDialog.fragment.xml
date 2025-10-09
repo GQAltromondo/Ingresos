@@ -27,7 +27,17 @@
                             </form:FormElement>
 
                             <form:FormElement label="TipoEquipo">
-                                <Input value="{filterModel>/Tipoequipo}" placeholder="Ingrese Tipo Equipo" />
+                             <MultiComboBox
+  selectedKeys="{path:'filterModel>/Tipoequipo'}"
+  items="{Tipoequipos>/items}"
+  editable="true"
+  showSecondaryValues="false"
+  placeholder="Seleccione Tipo Equipo"
+  width="100%">
+  <core:Item key="{Tipoequipos>Key}" text="{Tipoequipos>Text}" />
+</MultiComboBox>
+
+                             
                             </form:FormElement>
                             <form:FormElement label="Equipo">
                                 <Input value="{filterModel>/Tplnr}" placeholder="Ingrese Equipo" />

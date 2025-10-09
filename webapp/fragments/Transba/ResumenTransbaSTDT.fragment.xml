@@ -11,6 +11,9 @@
 			<contentLeft>
 				<Title text="Ingresos Brutos por Empresa STDT" level="H3" />
 			</contentLeft>
+			<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportIngBrutoSTDT"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 		<t:columns>
@@ -53,6 +56,9 @@
 			<contentLeft>
 				<Title text="Perdida de Remuneracion por Empresa STDT" level="H3" />
 			</contentLeft>
+				<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportPerdidaSTDT"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 		<t:columns>
@@ -99,6 +105,9 @@
 			<contentLeft>
 				<Title text="Ingresos Netos por Empresa STDT" level="H3" />
 			</contentLeft>
+				<contentRight>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportIngNetosSTDT"/>
+				</contentRight>
 		</Bar>
 	</t:extension>
 			<t:columns>
