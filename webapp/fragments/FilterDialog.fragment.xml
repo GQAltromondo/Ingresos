@@ -72,14 +72,31 @@
 
 
 
-                            <form:FormElement label="Región">
-                                <ComboBox selectedKey="{filterModel>/Region}" placeholder="Seleccione región">
-                                    <core:Item key="" text="Seleccione..." />
-                                    <core:Item key="M" text="M" />
-                                    <core:Item key="S" text="S" />
-                                    <core:Item key="N" text="N" />
-                                </ComboBox>
-                            </form:FormElement>
+                         <form:FormElement label="Región">
+  <!-- Visible cuando sociedad === '300' -->
+  <ComboBox
+      selectedKey="{filterModel>/Region}"
+      placeholder="Seleccione región"
+      visible="{= ${Empresa>/selectedSociety} === '300' }"
+      width="100%">
+    <core:Item key="" text="Seleccione..." />
+    <core:Item key="S" text="S" />
+    <core:Item key="N" text="N" />
+  </ComboBox>
+
+  <!-- Visible cuando sociedad === '100' -->
+  <ComboBox
+      selectedKey="{filterModel>/Region}"
+      placeholder="Seleccione región"
+      visible="{= ${Empresa>/selectedSociety} === '100' }"
+      width="100%">
+    <core:Item key="" text="Seleccione..." />
+    <core:Item key="M" text="M" />
+    <core:Item key="S" text="S" />
+    <core:Item key="N" text="N" />
+  </ComboBox>
+</form:FormElement>
+
 
 
 

@@ -47,7 +47,7 @@
 		</t:Table>
 
 
-        	<t:Table id="PerdRemEmpresaTIBA" rows="{model>/data}" visibleRowCount="1" selectionMode="None" class="sapUiSmallMarginEnd">
+        	<t:Table id="PerdRemEmpresaTIBA" rows="{ResumenPerdidaTIBA>/}" rowMode="Fixed" selectionMode="None" class="sapUiSmallMarginEnd">
         	<t:extension>
 		<Bar design="Header">
 			<contentLeft>
@@ -55,33 +55,41 @@
 			</contentLeft>
 		</Bar>
 	</t:extension>
-			<t:columns>
-				<t:Column>
-					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{model>NEMO}" /></t:template>
+		<t:columns>
+				<t:Column width="150px">
+					<t:label><Label text="NEMO" textAlign="Center" /></t:label>
+					<t:template><Text text="{ResumenPerdidaTIBA>Nemo}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Apertura Region / Emplazamiento" /></t:label>
-					<t:template><Text text="{model>ApRegion}" /></t:template>
-				</t:Column>
-				<t:Column>
-					<t:label><Label text="Capacidad de Transporte" /></t:label>
-					<t:template><Text text="{model>CapacidadTransp}" /></t:template>
-				</t:Column>
+				<!-- <t:Column>
+					<t:label><Label text="Apertura Region / Emplazamiento"  textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenIng>ApRegion}" /></t:template>
+				</t:Column> -->
+				<t:Column width="150px">
+					<t:label><Label text="Capacidad de Transporte" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text  text="{path:'ResumenPerdidaTIBA>totalTrans',formatter:'.formatCurrency'}" /></t:template>
 				
-				<t:Column>
-					<t:label><Label text="Conexion" /></t:label>
-					<t:template><Text text="{model>Conexion}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Reactivo" /></t:label>
-					<t:template><Text text="{model>Reactivo}" /></t:template>
+				<t:Column width="150px">
+					<t:label><Label text="Transformacion" textAlign="Center" /></t:label>
+					<t:template><Text text="{path:'ResumenPerdidaTIBA>totalTransf',formatter:'.formatCurrency'}" /></t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label><Label text="Conexion" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenPerdidaTIBA>TotalConexiones',formatter:'.formatCurrency'}" /></t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label><Label text="Reactivo" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenPerdidaTIBA>totalReactivo',formatter:'.formatCurrency'}"/></t:template>
+				</t:Column>
+			<t:Column width="150px">
+					<t:label><Label text="Total" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenPerdidaTIBA>totalNemo',formatter:'.formatCurrency'}"/></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>
 
 
-        	<t:Table id="IngNetosEmpresaTIBA" rows="{model>/data}" visibleRowCount="1" selectionMode="None">
+        	<t:Table id="IngNetosEmpresaTIBA" rows="{ResumenIngNetoTIBA>/}" rowMode="Fixed" selectionMode="None">
         	<t:extension>
 		<Bar design="Header">
 			<contentLeft>
@@ -89,27 +97,35 @@
 			</contentLeft>
 		</Bar>
 	</t:extension>
-			<t:columns>
-				<t:Column>
-					<t:label><Label text="NEMO" /></t:label>
-					<t:template><Text text="{model>NEMO}" /></t:template>
+		<t:columns>
+				<t:Column width="150px">
+					<t:label><Label text="NEMO" textAlign="Center" /></t:label>
+					<t:template><Text text="{ResumenIngNetoTIBA>Nemo}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Apertura Region / Emplazamiento" /></t:label>
-					<t:template><Text text="{model>ApRegion}" /></t:template>
-				</t:Column>
-				<t:Column>
-					<t:label><Label text="Capacidad de Transporte" /></t:label>
-					<t:template><Text text="{model>CapacidadTransp}" /></t:template>
-				</t:Column>
+				<!-- <t:Column>
+					<t:label><Label text="Apertura Region / Emplazamiento"  textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenIng>ApRegion}" /></t:template>
+				</t:Column> -->
+				<t:Column width="150px">
+					<t:label><Label text="Capacidad de Transporte" wrapping="true" textAlign="Center"/></t:label>
+					<t:template><Text  text="{path:'ResumenIngNetoTIBA>totalTrans',formatter:'.formatCurrency'}" /></t:template>
 				
-				<t:Column>
-					<t:label><Label text="Conexion" /></t:label>
-					<t:template><Text text="{model>Conexion}" /></t:template>
 				</t:Column>
-				<t:Column>
-					<t:label><Label text="Reactivo" /></t:label>
-					<t:template><Text text="{model>Reactivo}" /></t:template>
+				<t:Column width="150px">
+					<t:label><Label text="Transformacion" textAlign="Center" /></t:label>
+					<t:template><Text text="{path:'ResumenIngNetoTIBA>totalTransf',formatter:'.formatCurrency'}" /></t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label><Label text="Conexion" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenIngNetoTIBA>TotalConexiones',formatter:'.formatCurrency'}" /></t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label><Label text="Reactivo" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenIngNetoTIBA>totalReactivo',formatter:'.formatCurrency'}"/></t:template>
+				</t:Column>
+			<t:Column width="150px">
+					<t:label><Label text="Total" textAlign="Center" /></t:label>
+					<t:template><Text  text="{path:'ResumenIngNetoTIBA>totalNemo',formatter:'.formatCurrency'}"/></t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>
