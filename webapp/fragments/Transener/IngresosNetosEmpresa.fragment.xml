@@ -4,7 +4,7 @@
 	xmlns:core="sap.ui.core"
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
-
+<VBox>
 		<t:Table id="IngresosNetosEmpresa" rows="{ResumenIngNeto>/}" rowMode="Fixed" selectionMode="None">
         	<t:extension>
 		<Bar design="Header">
@@ -21,35 +21,161 @@
 					<t:label><Label text="NEMO" /></t:label>
 					<t:template><Text text="{ResumenIngNeto>Nemo}" /></t:template>
 				</t:Column>
-					<t:Column width="150px">
-					<t:label><Label text="Apertura Region / Emplazamiento" wrapping="true" textAlign="Center" /></t:label>
-					<t:template><Text text="{ResumenIngNeto>ApRegion}" /></t:template>
-				</t:Column>
+			
 					<t:Column width="150px">
 					<t:label><Label text="Capacidad de Transporte" wrapping="true" textAlign="Center" /></t:label>
-					<t:template><Text text="{ResumenIngNeto>totalTrans}" /></t:template>
+				
+						<t:template>
+							<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text  text="{path:'ResumenIngNeto>totalTrans',formatter:'.formatCurrency'}" />
+						</HBox>
+						</t:template>
 				</t:Column>
 						<t:Column width="150px">
 					<t:label><Label text="Transformacion" wrapping="true" textAlign="Center"/></t:label>
-					<t:template><Text text="{ResumenIngNeto>totalTrans}" /></t:template>
+									<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text  text="{path:'ResumenIngNeto>totalTransf',formatter:'.formatCurrency'}" />
+						</HBox>
+						</t:template>
 				</t:Column>
 					<t:Column width="150px">
 					<t:label><Label text="Conexion" wrapping="true" textAlign="Center"/></t:label>
-					<t:template><Text text="{ResumenIngNeto>TotalConexiones}" /></t:template>
+				
+						<t:template>
+							<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text  text="{path:'ResumenIngNeto>totalConexiones',formatter:'.formatCurrency'}" />
+						</HBox>
+						</t:template>
 				</t:Column>
 					<t:Column width="150px">
 					<t:label><Label text="Reactivo" wrapping="true" textAlign="Center"/></t:label>
-					<t:template><Text text="{ResumenIngNeto>totalReactivo}" /></t:template>
+				
+						<t:template>
+							<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+						<Text  text="{path:'ResumenIngNeto>totalReactivo',formatter:'.formatCurrency'}" />
+						</HBox></t:template>
 				</t:Column>
-                	<t:Column width="150px">
-					<t:label><Label text="Supervision OyM TTII" wrapping="true" textAlign="Center"/></t:label>
-					<t:template><Text text="{ResumenIngNeto>Supervision}" /></t:template>
-				</t:Column>
+                
 						<t:Column width="150px">
 					<t:label><Label text="Total" wrapping="true" textAlign="Center"/></t:label>
-					<t:template><Text text="{ResumenIngNeto>totalNemo}" /></t:template>
+				
+						<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text  text="{path:'ResumenIngNeto>totalNemo',formatter:'.formatCurrency'}" />
+							</HBox>
+							</t:template>
+				</t:Column>
+							<t:Column width="150px">
+					<t:label><Label text="Premio" wrapping="true" textAlign="Center"/></t:label>
+				
+						<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text  text="{path:'ResumenIngNeto>totalPremio',formatter:'.formatCurrency'}" />
+							</HBox>
+							</t:template>
+				</t:Column>
+					<t:Column width="150px">
+					<t:label><Label text="Supervision OyM TTII" wrapping="true" textAlign="Center"/></t:label>
+				
+						<t:template>
+							<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text  text="{path:'ResumenIngNeto>Supervision',formatter:'.formatCurrency'}" />
+							</HBox>
+							</t:template>
 				</t:Column>
 			</t:columns>
 		</t:Table>
+					<t:Table id="ResumenIngNetoTTotal" rows="{ResumenIngNetoGrandTotals>/}" columnHeaderVisible="false" visibleRowCount="1" selectionMode="None" class="sapUiSmallMarginEnd">
 
+			<t:columns>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="NEMO" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<Text text="TOTALES" class="boldText"/>
+					</t:template>
+				</t:Column>
+				<!-- <t:Column>
+					<t:label><Label text="Apertura Region / Emplazamiento" textAlign="Center"/></t:label>
+					<t:template><Text text="{ResumenIng>ApRegion}" /></t:template>
+				</t:Column> -->
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Capacidad de Transporte" wrapping="true" textAlign="Center"/>
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalTrans',formatter:'.formatCurrency'}" class="boldText" />
+						</HBox>
+					</t:template>
+
+				</t:Column>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Transformacion" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalTransf',formatter:'.formatCurrency'}" class="boldText" />
+						</HBox>
+					</t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Conexion" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalConexiones',formatter:'.formatCurrency'}" class="boldText" />
+						</HBox>
+					</t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Reactivo" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalReactivo',formatter:'.formatCurrency'}" class="boldText"/>
+						</HBox>
+					</t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Total" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalNemo',formatter:'.formatCurrency'}" class="boldText"/>
+						</HBox>
+					</t:template>
+				</t:Column>
+				<t:Column width="150px">
+					<t:label>
+						<Label text="Premio" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalPremio',formatter:'.formatCurrency'}" class="boldText"/>
+						</HBox>
+					</t:template>
+				</t:Column>
+			</t:columns>
+		</t:Table>
+</VBox>
 </core:FragmentDefinition>

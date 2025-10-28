@@ -5,9 +5,10 @@ sap.ui.define([
     "sap/ui/core/Fragment",
     "sap/ui/export/Spreadsheet",
     "sap/ui/model/FilterOperator",
-    "sap/ui/model/Filter"
+    "sap/ui/model/Filter",
+    "transener/ingresos/utils/ExportHelper"
 ],
-    function (Controller, ModelHelper, AsientosPrevisionales, Fragment, Spreadsheet, FilterOperator, Filter) {
+    function (Controller, ModelHelper, AsientosPrevisionales, Fragment, Spreadsheet, FilterOperator, Filter, ExportHelper) {
         "use strict";
 
         return Controller.extend("transener.ingresos.controller.Main", {
@@ -207,7 +208,8 @@ sap.ui.define([
                     const allCreates = [];
                     for (const src of sources) {
                         const raw = src.model ? src.model.getProperty(src.rootPath) : null;
-                        const rows = asArray(raw).filter(hasObs);
+                        //const rows = asArray(raw).filter(hasObs);
+                         const rows = asArray(raw)
 
                         for (const row of rows) {
                             const id = src.getId(row);
@@ -252,6 +254,7 @@ sap.ui.define([
 
                     if (errItems.length === 0) {
                         sap.m.MessageToast.show(`Registros guardados: ${okCount}`);
+                        this.loadData()
                         // actualizo snapshot a estado actual (así futuras comparaciones son correctas)
                         const newSnaps = {};
                         for (const src of sources) {
@@ -269,6 +272,7 @@ sap.ui.define([
 
                         // salgo de edición
                         oVM.setProperty("/editable", false);
+                        this.loadData()
                     } else {
                         const detalle = errItems.map(r => `• ${r.item.source} (${r.item.id}) -> ${r.item.entityPath}`).join("\n");
                         sap.m.MessageBox.warning(
@@ -318,6 +322,19 @@ sap.ui.define([
                     aFiltersAutoSP.push(new Filter("Fechausohasta", FilterOperator.LE, sFechaHasta));
                 }
 
+
+                const aFiltersAutoActual = [
+                    new Filter("Bukrs", FilterOperator.EQ, sSociety)
+                ];
+                if (sFechaDesde) {
+                    aFiltersAutoActual.push(new Filter("Fechausodesde", FilterOperator.GE, "2024-01-01"));
+                }
+                if (sFechaHasta) {
+                    aFiltersAutoActual.push(new Filter("Fechausohasta", FilterOperator.LE, "9999-12-31"));
+
+                }
+
+
                 const aFiltersEquipAdic = [
                     new Filter("Sociedad", FilterOperator.EQ, sSociety)
                 ];
@@ -343,10 +360,22 @@ sap.ui.define([
                     const pCuadroTarifAuto = new Promise((resolve, reject) => {
                         oDataModel.read("/CuadroTarifAutoHistSet", {
                             filters: aFiltersAutoSP,
-                            success: (oData) => resolve(oData.results),
+                            success: (oData) => {
+                                if (oData.results && oData.results.length > 0) {
+                                    resolve(oData.results);
+                                } else {
+                                    // Si no hay resultados, leer desde CuadroTarifAutoSet
+                                    oDataModel.read("/CuadroTarifAutoSet", {
+                                        filters: aFiltersAutoActual,
+                                        success: (oDataAlt) => resolve(oDataAlt.results),
+                                        error: reject
+                                    });
+                                }
+                            },
                             error: reject
                         });
                     });
+
 
                     const pCuadroTarifSP = new Promise((resolve, reject) => {
                         oDataModel.read("/RemunAdicionalSet", {
@@ -614,363 +643,79 @@ sap.ui.define([
                     oContainer.addItem(oFragment);
                 });
             },
-
-            onExportIngresosEquiposTIBA: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquiposTIBA");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
-                const aExportData = aData.map(item => ({
-                    ...item,
-                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : "",
-                    CtaPremio: "6110104"
-                }));
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
-                    { label: "Equipo", property: "Codigoequipo", type: "string" },
-                    { label: "BDE", property: "Bde", type: "string" },
-                    { label: "ID PAGOTRAN", property: "IdPagotran", type: "string" },
-                    { label: "Descripción Equipo", property: "Descripcion", type: "string" },
-                    { label: "Conceptos", property: "Conceptos", type: "string" },
-                    { label: "Magnitud", property: "Magnitud", type: "string" },
-                    { label: "Tensión", property: "Tension", type: "string" },
-                    { label: "Región", property: "Region", type: "string" },
-                    { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
-                    { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
-                    { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "number" },
-                    { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
-                    { label: "Remuneración Neta", property: "RemNeta", type: "number" },
-                    { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
-                    { label: "Premio", property: "Premio", type: "number" },
-                    { label: "Cebe", property: "Cebe", type: "number" },
-                    { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
-                    { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
-                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" },
-                    { label: "Observaciones", property: "Observaciones", type: "string" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aExportData,
-                    fileName: "IngresosPorEquipoTIBA.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
-            },
-            onExportIngresosEquipos: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "IngresosEquipos");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                // 🔹 Preprocesar datos para quitar ceros iniciales en Tension
-                const aExportData = aData.map(item => ({
-                    ...item,
-                    Tension: item.Tension ? String(item.Tension).replace(/^0+/, "") : "",
-                    CtaPremio: "6110104"
-                }));
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
-                    { label: "Equipo", property: "Codigoequipo", type: "string" },
-                    { label: "BDE", property: "Bde", type: "string" },
-                    { label: "ID PAGOTRAN", property: "IdPagotran", type: "string" },
-                    { label: "Descripción Equipo", property: "Descripcion", type: "string" },
-                    { label: "Conceptos", property: "Conceptos", type: "string" },
-                    { label: "Magnitud", property: "Magnitud", type: "string" },
-                    { label: "Tensión", property: "Tension", type: "string" }, // ya viene limpio
-                    { label: "Región", property: "Region", type: "string" },
-                    { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
-                    { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
-                    { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "number" },
-                    { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
-                    { label: "Remuneración Neta", property: "RemNeta", type: "number" },
-                    { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
-                    { label: "Premio", property: "Premio", type: "number" },
-                    { label: "Cebe", property: "Cebe", type: "number" },
-                    { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
-                    { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
-                    { label: "Cuenta Premio", property: "CtaPremio", type: "number" },
-                    { label: "Observaciones", property: "Observaciones", type: "string" }
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: { columns: aColumns },
-                    dataSource: aExportData,   // 🔹 usar los datos preprocesados
-                    fileName: "IngresosPorEquipo.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
-            },
             onExportEquiposEspeciales: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "EquiposEspeciales");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Tipo de Equipo", property: "Codif", type: "string" },
-                    { label: "Descripción Equipo", property: "Autom", type: "string" },
-                    { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
-                    { label: "Premios", property: "Premio", type: "number" },
-                    { label: "Observaciones", property: "Observaciones", type: "string" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "EquiposEspeciales.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportEquiposEspeciales(this.getView());
+            },
+            onExportResumenEquiposEspeciales: function () {
+                ExportHelper.onExportResumenEquiposEspeciales(this.getView());
             },
             onExportEquiposEspecialesAdic: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "spModel");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Tipo de Equipo", property: "TipoEquipo", type: "string" },
-                    { label: "Descripción Equipo", property: "DescEquipo", type: "string" },
-                    { label: "Remuneración Mensual", property: "RemuMensual", type: "number" },
-                    { label: "Premios", property: "Premio", type: "number" },
-                    { label: "Observaciones", property: "Observacion", type: "string" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "EquiposEspecialesAdic.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportEquiposEspecialesAdic(this.getView());
+            },
+            onExportIngresosEquipos: function () {
+                ExportHelper.onExportIngresosEquipos(this.getView());
             },
             onExportIngBrutoSTDT: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenIngSTDT");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenIngBrutoSTDT.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportIngBrutoSTDT(this.getView());
             },
             onExportPerdidaSTDT: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenPerdidaSTDT");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenPerdidaSTDT.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportPerdidaSTDT(this.getView());
             },
             onExportIngNetosSTDT: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenIngNetoSTDT");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenIngNetoSTDT.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportIngNetosSTDT(this.getView());
             },
-               onExportIngBrutoTIBA: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenIngTIBA");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenIngBrutoTIBA.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+            onExportIngresosEquiposTIBA: function () {
+                ExportHelper.onExportIngresosEquiposTIBA(this.getView());
+            },
+            onExportIngBrutoTIBA: function () {
+                ExportHelper.onExportIngBrutoTIBA(this.getView());
             },
             onExportPerdidaTIBA: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenPerdidaTIBA");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenPerdidaTIBA.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportPerdidaTIBA(this.getView());
             },
             onExportIngNetosTIBA: function () {
-                const oModel = ModelHelper.getModel(this.getView(), "ResumenIngNetoTIBA");
-                const aData = oModel.getProperty("/");
-
-                if (!Array.isArray(aData) || aData.length === 0) {
-                    sap.m.MessageToast.show("No hay datos para exportar.");
-                    return;
-                }
-
-                const aColumns = [
-                    { label: "NEMO", property: "Nemo", type: "string" },
-                    { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-                    { label: "Transformacion", property: "totalTransf", type: "number" },
-                    { label: "Conexion", property: "TotalConexiones", type: "number" },
-                    { label: "Reactivo", property: "totalReactivo", type: "number" },
-                    { label: "Total", property: "totalNemo", type: "number" }
-
-                ];
-
-                const oSpreadsheet = new Spreadsheet({
-                    workbook: {
-                        columns: aColumns
-                    },
-                    dataSource: aData,
-                    fileName: "ResumenIngNetoTIBA.xlsx",
-                    worker: false
-                });
-
-                oSpreadsheet.build().finally(() => oSpreadsheet.destroy());
+                ExportHelper.onExportIngNetosTIBA(this.getView());
             },
-
+            onExportResumenIngBrutoEquipos: function () {
+                ExportHelper.onExportResumenIngBrutoEquipos(this.getView());
+            },
+            onExportResumenRemuEquipos: function () {
+                ExportHelper.onExportResumenRemuEquipos(this.getView());
+            },
+            onExportResumenIngNetoEquipos: function () {
+                ExportHelper.onExportResumenIngNetoEquipos(this.getView());
+            },
+            onExportarTodo: function () {
+                const empresa = ModelHelper.getModel(this.getView(), "Empresa").getProperty("/selectedSociety")
+                if (empresa === "100") {
+                    ExportHelper.exportarTodoTR(this.getView());
+                } else {
+                    ExportHelper.exportarTodoTB(this.getView());
+                }
+            },
             calcularPremios: function (oEvent) {
                 const oView = this.getView();
                 const sRaw = oEvent.getSource().getValue();
 
-                // Normaliza "1.234.567,89" -> 1234567.89
+                // Normaliza tanto "1.234.567,89" como "15667481.00000"
                 const toNumber = (v) => {
                     if (v == null) return 0;
                     if (typeof v === "number") return isNaN(v) ? 0 : v;
+
                     const s = String(v).trim();
                     if (!s) return 0;
-                    const n = parseFloat(s.replace(/\./g, "").replace(",", "."));
+
+                    // Si tiene coma, es formato europeo
+                    if (s.includes(",")) {
+                        const n = parseFloat(s.replace(/\./g, "").replace(",", "."));
+                        return isNaN(n) ? 0 : n;
+                    }
+
+                    // Si solo tiene punto decimal (ya formato estándar)
+                    const n = parseFloat(s);
                     return isNaN(n) ? 0 : n;
                 };
+
 
                 const premioTotal = toNumber(sRaw);
                 if (!premioTotal) {
@@ -990,8 +735,10 @@ sap.ui.define([
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
                 // === Base sólo con CheckPremio === true ===
-                const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                // const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                // const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);'
+                const baseIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                const baseTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
                 const baseEsp = aEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
                 const baseAdicEsp = aAdicEsp.reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
 
@@ -1029,7 +776,7 @@ sap.ui.define([
                 mEsp?.refresh(true);
                 mAdicEsp?.refresh(true);
 
-
+                this.rebuildAggModels()
             }
             ,
             removeLeadingZeros: function (sValue) {
@@ -1067,11 +814,9 @@ sap.ui.define([
             formatCurrency: function (sValue) {
                 if (sValue === null || sValue === undefined || sValue === "") return "";
 
-
                 const raw = String(sValue).trim();
                 const sign = raw.startsWith("-") ? "-" : (raw.startsWith("+") ? "" : "");
                 let num = raw.replace(/^[-+]/, "").replace(/\s+/g, "");
-
 
                 const lastDot = num.lastIndexOf(".");
                 const lastComma = num.lastIndexOf(",");
@@ -1085,24 +830,28 @@ sap.ui.define([
 
                 if (decSep) {
                     const i = num.lastIndexOf(decSep);
-
                     intPart = num.slice(0, i).replace(/[.,\s]/g, "");
-
                     fracPart = num.slice(i + 1).replace(/[^\d]/g, "");
                 } else {
-
                     intPart = num.replace(/[.,\s]/g, "");
                 }
 
                 if (intPart === "") intPart = "0";
                 if (!/^\d+$/.test(intPart) || (fracPart && !/^\d+$/.test(fracPart))) return "";
 
+                // 👉 Limitar a 2 decimales (redondeando si hace falta)
+                if (fracPart) {
+                    const rounded = Math.round(Number("0." + fracPart) * 100); // redondear a 2 decimales
+                    fracPart = String(rounded).padStart(2, "0");
+                }
 
+                // 👉 Insertar separador de miles con punto
                 intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-
-                return sign + intPart + (fracPart ? "," + fracPart : "");
+                // 👉 Retornar con coma decimal
+                return sign + intPart + (fracPart ? "," + fracPart : ",00");
             },
+
             _getMoneyString: function (v) {
                 // normaliza número desde string o number -> number JS
                 const toNumber = (x) => {
@@ -1417,17 +1166,17 @@ sap.ui.define([
                 };
             },
 
+
             // _buildAggregatesFromIngresosEquipos: function ({
             //     sumField = "RemBruta",
             //     valueSelector = null,
-            //     inModel = "IngresosEquipos",
+            //     inModel = "IngresosEquipos",   // STDT
             //     outModelBase = "ResumenIng",
             //     exposeBreakdowns = false
             // } = {}) {
             //     const JSONModel = sap.ui.model.json.JSONModel;
 
             //     // ===== helpers =====
-            //     const safeUpper = (x) => String(x ?? "").toUpperCase().trim();
             //     const normalize = (s) => String(s ?? "")
             //         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             //         .toUpperCase().trim();
@@ -1443,6 +1192,9 @@ sap.ui.define([
             //         return Number.isFinite(n) ? parseFloat(n.toFixed(5)) : 0;
             //     };
 
+            //     // Para evitar errores de coma flotante acumulativa
+            //     const add5 = (a, b) => parseFloat(((a || 0) + (b || 0)).toFixed(5));
+
             //     const pickValue = (row) => {
             //         if (typeof valueSelector === "function") return toNumber(valueSelector(row));
             //         return toNumber(row?.[sumField]);
@@ -1450,11 +1202,10 @@ sap.ui.define([
 
             //     const bucketOf = (tipo) => {
             //         const t = normalize(tipo);
-            //         if (t.startsWith("TRA")) return "Transf";
-            //         if (t.includes("REC")) return "Reactivo";
-            //         if ((t.includes("LIN") || t.includes("LINEA")) && !t.startsWith("TRANSF")) return "Trans";
             //         if (t.includes("CON")) return "Conexiones";
-            //         return null;
+            //         if (t.startsWith("TRA") || t.includes("TRANSF")) return "Transf";
+            //         if (t.includes("LIN") || t.includes("LINEA")) return "Trans";
+            //         return "Reactivo";
             //     };
 
             //     const customOrder = [
@@ -1486,44 +1237,91 @@ sap.ui.define([
             //             this.getView().getModel("Empresa")?.getProperty("/selectedSociety") ??
             //             (window.ModelHelper ? ModelHelper.getModel(this.getView(), "Empresa")?.getProperty("/selectedSociety") : null) ??
             //             "100";
-            //     } catch (e) {
-            //         // fallback ya puesto en "100"
-            //     }
+            //     } catch (e) { /* fallback */ }
             //     const isSoc300 = String(sociedad) === "300";
 
-            //     // ===== obtener modelo de entrada y filas =====
-            //     const inM = this.getView().getModel(inModel);
-            //     if (!inM) {
-            //         // publica vacío para no romper bindings
+            //     // ===== obtener modelos de entrada =====
+            //     // STDT sale del inModel (por defecto "IngresosEquipos")
+            //     const inM_STDT = this.getView().getModel(inModel);
+            //     // TIBA sólo si empresa 300
+            //     const inM_TIBA = isSoc300 ? this.getView().getModel("IngresosEquiposTIBA") : null;
+
+            //     // ===== Premio por Nemo: se activa cuando el modelo de salida es ResumenIngNeto o IngNeto
+            //     const needPremio =
+            //         outModelBase === "ResumenIngNeto" || outModelBase === "IngNeto";
+
+            //     const getRows = (model) => {
+            //         if (!model) return [];
+            //         try {
+            //             const raw = (typeof model.getData === "function")
+            //                 ? model.getData()
+            //                 : model.getProperty("/");
+            //             return asArray(raw);
+            //         } catch (e) {
+            //             return [];
+            //         }
+            //     };
+
+            //     // si no existe ninguno, publicar vacíos y salir
+            //     if (!inM_STDT && !inM_TIBA) {
             //         if (isSoc300) {
             //             publish(`${outModelBase}TIBA`, []);
             //             publish(`${outModelBase}STDT`, []);
-            //             publish(`${outModelBase}`, []); // alias combinado
+            //             publish(`${outModelBase}`, []);
+            //             const zeros = needPremio
+            //                 ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            //                 : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+            //             publish(`${outModelBase}TIBAGrandTotals`, zeros);
+            //             publish(`${outModelBase}STDTGrandTotals`, zeros);
+            //             publish(`${outModelBase}GrandTotals`, zeros);
             //         } else {
             //             publish(outModelBase, []);
+            //             const zeros = needPremio
+            //                 ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            //                 : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+            //             publish(`${outModelBase}GrandTotals`, zeros);
             //         }
             //         return [];
             //     }
 
-            //     let raw = null;
-            //     try {
-            //         // JSONModel → getData(); OData v2/JSONModel → getProperty("/")
-            //         raw = (typeof inM.getData === "function") ? inM.getData() : inM.getProperty("/");
-            //     } catch (e) {
-            //         raw = inM.getProperty("/") || null;
-            //     }
-            //     const rowsAll = asArray(raw);
+            //     // Cargar filas fuente según regla empresa 300
+            //     const rowsSTDT = getRows(inM_STDT);
+            //     const rowsTIBA = isSoc300 ? getRows(inM_TIBA) : [];
+            //     const rowsAll = isSoc300 ? rowsSTDT.concat(rowsTIBA) : rowsSTDT;
 
-            //     // ===== split por sociedad 300 =====
-            //     const rowsTIBA = rowsAll.filter(r => normalize(r?.Nemo) === "TINDBABT");
-            //     const rowsSTDT = rowsAll.filter(r => normalize(r?.Nemo) !== "TINDBABT");
+            //     // ===== construir mapas de Premio por Nemo a partir de IngresosEquipos =====
+            //     const buildPremioMapFromIngresos = (rows) => {
+            //         const map = new Map();
+            //         for (const r of rows || []) {
+            //             const nemo = String(r?.Nemo ?? "").trim() || "---";
+            //             const premio = toNumber(r?.Premio); // <-- si el campo se llama distinto, ajustalo acá
+            //             map.set(nemo, add5(map.get(nemo) || 0, premio));
+            //         }
+            //         return map;
+            //     };
 
-            //     const buildSummary = (inputRows) => {
+            //     const premioMapSTDT = needPremio ? buildPremioMapFromIngresos(rowsSTDT) : null;
+            //     const premioMapTIBA = needPremio && isSoc300 ? buildPremioMapFromIngresos(rowsTIBA) : null;
+            //     const premioMapALL = needPremio
+            //         ? (isSoc300
+            //             ? (() => {
+            //                 const m = new Map(premioMapSTDT || []);
+            //                 for (const [k, v] of (premioMapTIBA || new Map()).entries()) {
+            //                     m.set(k, add5(m.get(k) || 0, v));
+            //                 }
+            //                 return m;
+            //             })()
+            //             : (premioMapSTDT || new Map()))
+            //         : null;
+
+            //     // ===== build summary =====
+            //     const buildSummary = (inputRows, premioMapForScope) => {
             //         const agg = new Map();
             //         for (const r of inputRows) {
             //             const nemo = String(r?.Nemo ?? "").trim() || "---";
             //             const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
             //             if (!bucket) continue;
+
             //             const val = pickValue(r) || 0;
 
             //             if (!agg.has(nemo)) {
@@ -1532,21 +1330,27 @@ sap.ui.define([
             //                     totalTransf: 0,
             //                     totalReactivo: 0,
             //                     totalTrans: 0,
-            //                     TotalConexiones: 0,
-            //                     totalNemo: 0
+            //                     totalConexiones: 0,
+            //                     totalNemo: 0,
+            //                     totalPremio: 0 // queda en 0 cuando no aplica
             //                 });
             //             }
+
             //             const node = agg.get(nemo);
-            //             if (bucket === "Transf") node.totalTransf += val;
-            //             if (bucket === "Reactivo") node.totalReactivo += val;
-            //             if (bucket === "Trans") node.totalTrans += val;
-            //             if (bucket === "Conexiones") node.TotalConexiones += val;
+            //             if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
+            //             if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
+            //             if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
+            //             if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
             //         }
 
-            //         const arr = Array.from(agg.values()).map(n => ({
-            //             ...n,
-            //             totalNemo: (n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.TotalConexiones || 0)
-            //         }));
+            //         const arr = Array.from(agg.values()).map(n => {
+            //             const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+            //             if (needPremio) {
+            //                 const premio = toNumber(premioMapForScope?.get(n.Nemo));
+            //                 return { ...n, totalNemo, totalPremio: premio };
+            //             }
+            //             return { ...n, totalNemo };
+            //         });
 
             //         arr.sort((a, b) => {
             //             const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
@@ -1558,62 +1362,76 @@ sap.ui.define([
             //         const only = (field) => arr.map(({ Nemo, [field]: v }) => ({ Nemo, [field]: v }));
 
             //         const grandTotals = arr.reduce((acc, n) => ({
-            //             totalTransf: acc.totalTransf + n.totalTransf,
-            //             totalReactivo: acc.totalReactivo + n.totalReactivo,
-            //             totalTrans: acc.totalTrans + n.totalTrans,
-            //             TotalConexiones: acc.TotalConexiones + n.TotalConexiones,
-            //             totalNemo: acc.totalNemo + n.totalNemo
-            //         }), { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
+            //             totalTransf: add5(acc.totalTransf, n.totalTransf),
+            //             totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
+            //             totalTrans: add5(acc.totalTrans, n.totalTrans),
+            //             totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+            //             totalNemo: add5(acc.totalNemo, n.totalNemo),
+            //             ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+            //         }), needPremio
+            //             ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            //             : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
 
             //         return { summary: arr, only, grandTotals };
             //     };
 
             //     // ===== publicar =====
             //     if (isSoc300) {
-            //         const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } = buildSummary(rowsTIBA);
-            //         const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } = buildSummary(rowsSTDT);
+            //         const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } = buildSummary(rowsTIBA, needPremio ? premioMapTIBA : undefined);
+            //         const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } = buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
 
             //         // modelos separados
             //         publish(`${outModelBase}TIBA`, sTIBA);
-            //         publish(`${outModelBase}TIBAGrandTotals`, gTIBA);
+            //         publish(`${outModelBase}TIBAGrandTotals`, [gTIBA]);
             //         publish(`${outModelBase}STDT`, sSTDT);
-            //         publish(`${outModelBase}STDTGrandTotals`, gSTDT);
+            //         publish(`${outModelBase}STDTGrandTotals`, [gSTDT]);
 
             //         // alias combinado bajo el nombre base (compatibilidad con bindings existentes)
             //         publish(`${outModelBase}`, [].concat(sTIBA, sSTDT));
             //         publish(`${outModelBase}GrandTotals`, {
-            //             totalTransf: (gTIBA.totalTransf || 0) + (gSTDT.totalTransf || 0),
-            //             totalReactivo: (gTIBA.totalReactivo || 0) + (gSTDT.totalReactivo || 0),
-            //             totalTrans: (gTIBA.totalTrans || 0) + (gSTDT.totalTrans || 0),
-            //             TotalConexiones: (gTIBA.TotalConexiones || 0) + (gSTDT.TotalConexiones || 0),
-            //             totalNemo: (gTIBA.totalNemo || 0) + (gSTDT.totalNemo || 0)
+            //             totalTransf: add5(gTIBA.totalTransf, gSTDT.totalTransf),
+            //             totalReactivo: add5(gTIBA.totalReactivo, gSTDT.totalReactivo),
+            //             totalTrans: add5(gTIBA.totalTrans, gSTDT.totalTrans),
+            //             totalConexiones: add5(gTIBA.totalConexiones, gSTDT.totalConexiones),
+            //             totalNemo: add5(gTIBA.totalNemo, gSTDT.totalNemo),
+            //             ...(needPremio ? { totalPremio: add5(gTIBA.totalPremio, gSTDT.totalPremio) } : {})
             //         });
 
             //         if (exposeBreakdowns) {
             //             publish(`${outModelBase}TIBATransf`, onlyTIBA("totalTransf"));
             //             publish(`${outModelBase}TIBAReactivo`, onlyTIBA("totalReactivo"));
             //             publish(`${outModelBase}TIBATrans`, onlyTIBA("totalTrans"));
-            //             publish(`${outModelBase}TIBAConexiones`, onlyTIBA("TotalConexiones"));
+            //             publish(`${outModelBase}TIBAConexiones`, onlyTIBA("totalConexiones"));
             //             publish(`${outModelBase}TIBATotal`, onlyTIBA("totalNemo"));
 
             //             publish(`${outModelBase}STDTTransf`, onlySTDT("totalTransf"));
             //             publish(`${outModelBase}STDTReactivo`, onlySTDT("totalReactivo"));
             //             publish(`${outModelBase}STDTTrans`, onlySTDT("totalTrans"));
-            //             publish(`${outModelBase}STDTConexiones`, onlySTDT("TotalConexiones"));
+            //             publish(`${outModelBase}STDTConexiones`, onlySTDT("totalConexiones"));
             //             publish(`${outModelBase}STDTTotal`, onlySTDT("totalNemo"));
+
+            //             // Si querés exponer también los desglose de Premio:
+            //             // if (needPremio) {
+            //             //   publish(`${outModelBase}TIBAPremio`, onlyTIBA("totalPremio"));
+            //             //   publish(`${outModelBase}STDTPremio`, onlySTDT("totalPremio"));
+            //             // }
             //         }
+
             //         return [].concat(sTIBA, sSTDT);
             //     } else {
-            //         const { summary, only, grandTotals } = buildSummary(rowsAll);
+            //         const { summary, only, grandTotals } = buildSummary(rowsAll, needPremio ? premioMapALL : undefined);
             //         publish(outModelBase, summary);
-            //         publish(`${outModelBase}GrandTotals`, grandTotals);
+            //         publish(`${outModelBase}GrandTotals`, [grandTotals]);
+
             //         if (exposeBreakdowns) {
             //             publish(`${outModelBase}Transf`, only("totalTransf"));
             //             publish(`${outModelBase}Reactivo`, only("totalReactivo"));
             //             publish(`${outModelBase}Trans`, only("totalTrans"));
-            //             publish(`${outModelBase}Conexiones`, only("TotalConexiones"));
+            //             publish(`${outModelBase}Conexiones`, only("totalConexiones"));
             //             publish(`${outModelBase}Total`, only("totalNemo"));
+            //             // if (needPremio) publish(`${outModelBase}Premio`, only("totalPremio"));
             //         }
+
             //         return summary;
             //     }
             // },
@@ -1652,11 +1470,10 @@ sap.ui.define([
 
                 const bucketOf = (tipo) => {
                     const t = normalize(tipo);
-                    if (t.startsWith("TRA")) return "Transf";
-                    if (t.includes("REC")) return "Reactivo";
-                    if ((t.includes("LIN") || t.includes("LINEA")) && !t.startsWith("TRANSF")) return "Trans";
                     if (t.includes("CON")) return "Conexiones";
-                    return null;
+                    if (t.startsWith("TRA") || t.includes("TRANSF")) return "Transf";
+                    if (t.includes("LIN") || t.includes("LINEA")) return "Trans";
+                    return "Reactivo";
                 };
 
                 const customOrder = [
@@ -1688,32 +1505,18 @@ sap.ui.define([
                         this.getView().getModel("Empresa")?.getProperty("/selectedSociety") ??
                         (window.ModelHelper ? ModelHelper.getModel(this.getView(), "Empresa")?.getProperty("/selectedSociety") : null) ??
                         "100";
-                } catch (e) {
-                    // fallback "100"
-                }
+                } catch (e) { /* fallback */ }
                 const isSoc300 = String(sociedad) === "300";
 
                 // ===== obtener modelos de entrada =====
-                // STDT siempre sale del inModel (por defecto "IngresosEquipos")
+                // STDT sale del inModel (por defecto "IngresosEquipos")
                 const inM_STDT = this.getView().getModel(inModel);
-                // TIBA sólo si empresa 300, de "IngresosEquiposTIBA"
+                // TIBA sólo si empresa 300
                 const inM_TIBA = isSoc300 ? this.getView().getModel("IngresosEquiposTIBA") : null;
 
-                // si no existe ninguno, publicar vacíos y salir
-                if (!inM_STDT && !inM_TIBA) {
-                    if (isSoc300) {
-                        publish(`${outModelBase}TIBA`, []);
-                        publish(`${outModelBase}STDT`, []);
-                        publish(`${outModelBase}`, []);
-                        publish(`${outModelBase}TIBAGrandTotals`, { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
-                        publish(`${outModelBase}STDTGrandTotals`, { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
-                        publish(`${outModelBase}GrandTotals`, { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
-                    } else {
-                        publish(outModelBase, []);
-                        publish(`${outModelBase}GrandTotals`, { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
-                    }
-                    return [];
-                }
+                // ===== Premio: activo cuando el modelo de salida es ResumenIngNeto o IngNeto
+                const needPremio =
+                    outModelBase === "ResumenIngNeto" || outModelBase === "IngNeto";
 
                 const getRows = (model) => {
                     if (!model) return [];
@@ -1727,19 +1530,76 @@ sap.ui.define([
                     }
                 };
 
-                // Cargar filas fuente según regla empresa 300
+                // si no existe ninguno, publicar vacíos y salir
+                if (!inM_STDT && !inM_TIBA) {
+                    if (isSoc300) {
+                        publish(`${outModelBase}TIBA`, []);
+                        publish(`${outModelBase}STDT`, []);
+                        const zeros = needPremio
+                            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+                        publish(`${outModelBase}TIBAGrandTotals`, [zeros]);
+                        publish(`${outModelBase}STDTGrandTotals`, [zeros]);
+                    } else {
+                        publish(outModelBase, []);
+                        const zeros = needPremio
+                            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+                        publish(`${outModelBase}GrandTotals`, [zeros]);
+                    }
+                    return [];
+                }
+
+                // Cargar filas
                 const rowsSTDT = getRows(inM_STDT);
                 const rowsTIBA = isSoc300 ? getRows(inM_TIBA) : [];
                 const rowsAll = isSoc300 ? rowsSTDT.concat(rowsTIBA) : rowsSTDT;
 
-                // ===== build summary =====
-                const buildSummary = (inputRows) => {
+                // ===== helpers extra para TIBA (Ubicacion) =====
+                const getUbi = (r) => String(r?.Ubicacion ?? r?.ubicacion ?? "").trim();
+
+                const buildPremioMapByKey = (rows, keyFn) => {
+                    const map = new Map();
+                    for (const r of rows || []) {
+                        const k = keyFn(r);
+                        const premio = toNumber(r?.Premio);
+                        map.set(k, add5(map.get(k) || 0, premio));
+                    }
+                    return map;
+                };
+
+                // ===== Mapas de Premio (según ámbito) =====
+                const buildPremioMapFromIngresos = (rows) => {
+                    const map = new Map();
+                    for (const r of rows || []) {
+                        const nemo = String(r?.Nemo ?? "").trim() || "---";
+                        const premio = toNumber(r?.Premio);
+                        map.set(nemo, add5(map.get(nemo) || 0, premio));
+                    }
+                    return map;
+                };
+
+                const premioMapSTDT = needPremio ? buildPremioMapFromIngresos(rowsSTDT) : null;
+
+                // TIBA: clave compuesta "NEMO|UBI" para poder guardar premio por cada ubicación
+                const premioMapTIBA = (needPremio && isSoc300)
+                    ? buildPremioMapByKey(rowsTIBA, (r) => {
+                        const nemo = String(r?.Nemo ?? "").trim() || "---";
+                        const ubi = getUbi(r) || "";
+                        return `${nemo}|${ubi}`;
+                    })
+                    : null;
+
+                // Para NO usar combinada: no construimos mapa ALL cuando isSoc300.
+
+                // ===== builders de resumen =====
+                // 1) STDT normal (por Nemo)
+                const buildSummary = (inputRows, premioMapForScope) => {
                     const agg = new Map();
-                    for (const r of inputRows) {
+                    for (const r of inputRows || []) {
                         const nemo = String(r?.Nemo ?? "").trim() || "---";
                         const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
                         if (!bucket) continue;
-
                         const val = pickValue(r) || 0;
 
                         if (!agg.has(nemo)) {
@@ -1748,22 +1608,26 @@ sap.ui.define([
                                 totalTransf: 0,
                                 totalReactivo: 0,
                                 totalTrans: 0,
-                                TotalConexiones: 0,
-                                totalNemo: 0
+                                totalConexiones: 0,
+                                totalNemo: 0,
+                                totalPremio: 0
                             });
                         }
-
                         const node = agg.get(nemo);
                         if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
                         if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
                         if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
-                        if (bucket === "Conexiones") node.TotalConexiones = add5(node.TotalConexiones, val);
+                        if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
                     }
 
-                    const arr = Array.from(agg.values()).map(n => ({
-                        ...n,
-                        totalNemo: parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.TotalConexiones || 0)).toFixed(5))
-                    }));
+                    const arr = Array.from(agg.values()).map(n => {
+                        const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+                        if (needPremio) {
+                            const premio = toNumber(premioMapForScope?.get(n.Nemo));
+                            return { ...n, totalNemo, totalPremio: premio };
+                        }
+                        return { ...n, totalNemo };
+                    });
 
                     arr.sort((a, b) => {
                         const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
@@ -1778,65 +1642,140 @@ sap.ui.define([
                         totalTransf: add5(acc.totalTransf, n.totalTransf),
                         totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
                         totalTrans: add5(acc.totalTrans, n.totalTrans),
-                        TotalConexiones: add5(acc.TotalConexiones, n.TotalConexiones),
-                        totalNemo: add5(acc.totalNemo, n.totalNemo)
-                    }), { totalTransf: 0, totalReactivo: 0, totalTrans: 0, TotalConexiones: 0, totalNemo: 0 });
+                        totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+                        totalNemo: add5(acc.totalNemo, n.totalNemo),
+                        ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+                    }), needPremio
+                        ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                        : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
+
+                    return { summary: arr, only, grandTotals };
+                };
+
+                // 2) TIBA con Ubicacion (agrupa por Nemo+Ubicacion y añade propiedad Ubicacion en salida)
+                const buildSummaryWithUbicacion = (inputRows, premioMapForScope) => {
+                    const agg = new Map(); // key: Nemo|Ubicacion
+                    for (const r of inputRows || []) {
+                        const nemo = String(r?.Nemo ?? "").trim() || "---";
+                        const ubi = getUbi(r) || "";
+                        const key = `${nemo}|${ubi}`;
+                        const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
+                        if (!bucket) continue;
+                        const val = pickValue(r) || 0;
+
+                        if (!agg.has(key)) {
+                            agg.set(key, {
+                                Nemo: nemo,
+                                Ubicacion: ubi,  // <- NUEVO campo en el modelo de salida (solo TIBA)
+                                totalTransf: 0,
+                                totalReactivo: 0,
+                                totalTrans: 0,
+                                totalConexiones: 0,
+                                totalNemo: 0,
+                                totalPremio: 0
+                            });
+                        }
+                        const node = agg.get(key);
+                        if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
+                        if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
+                        if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
+                        if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
+                    }
+
+                    const arr = Array.from(agg.values()).map(n => {
+                        const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+                        if (needPremio) {
+                            const premio = toNumber(premioMapForScope?.get(`${n.Nemo}|${n.Ubicacion}`));
+                            return { ...n, totalNemo, totalPremio: premio };
+                        }
+                        return { ...n, totalNemo };
+                    });
+
+                    // Orden: por Nemo según customOrder y luego por Ubicacion
+                    arr.sort((a, b) => {
+                        const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
+                        const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
+                        const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
+                        if (ai !== bi) return ai - bi;
+                        return String(a.Ubicacion || "").localeCompare(String(b.Ubicacion || ""), undefined, { numeric: true });
+                    });
+
+                    const only = (field) => arr.map(({ Nemo, Ubicacion, [field]: v }) => ({ Nemo, Ubicacion, [field]: v }));
+
+                    const grandTotals = arr.reduce((acc, n) => ({
+                        totalTransf: add5(acc.totalTransf, n.totalTransf),
+                        totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
+                        totalTrans: add5(acc.totalTrans, n.totalTrans),
+                        totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+                        totalNemo: add5(acc.totalNemo, n.totalNemo),
+                        ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+                    }), needPremio
+                        ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                        : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
 
                     return { summary: arr, only, grandTotals };
                 };
 
                 // ===== publicar =====
                 if (isSoc300) {
-                    const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } = buildSummary(rowsTIBA);
-                    const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } = buildSummary(rowsSTDT);
+                    // ---- TIBA: Nemo + Ubicacion (con columna Ubicacion en salida)
+                    const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } =
+                        buildSummaryWithUbicacion(rowsTIBA, needPremio ? premioMapTIBA : undefined);
+
+                    // ---- STDT: igual que siempre (por Nemo)
+                    const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } =
+                        buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
 
                     // modelos separados
-                    publish(`${outModelBase}TIBA`, sTIBA);
-                    publish(`${outModelBase}TIBAGrandTotals`, gTIBA);
-                    publish(`${outModelBase}STDT`, sSTDT);
-                    publish(`${outModelBase}STDTGrandTotals`, gSTDT);
+                    publish(`${outModelBase}TIBA`, sTIBA);                 // ← incluye Ubicacion
+                    publish(`${outModelBase}TIBAGrandTotals`, [gTIBA]);
 
-                    // alias combinado bajo el nombre base (compatibilidad con bindings existentes)
-                    publish(`${outModelBase}`, [].concat(sTIBA, sSTDT));
-                    publish(`${outModelBase}GrandTotals`, {
-                        totalTransf: add5(gTIBA.totalTransf, gSTDT.totalTransf),
-                        totalReactivo: add5(gTIBA.totalReactivo, gSTDT.totalReactivo),
-                        totalTrans: add5(gTIBA.totalTrans, gSTDT.totalTrans),
-                        TotalConexiones: add5(gTIBA.TotalConexiones, gSTDT.TotalConexiones),
-                        totalNemo: add5(gTIBA.totalNemo, gSTDT.totalNemo)
-                    });
+                    publish(`${outModelBase}STDT`, sSTDT);
+                    publish(`${outModelBase}STDTGrandTotals`, [gSTDT]);
+
+                    // ⚠️ NO publicamos combinado (pedido: "no uses combinada")
+                    // publish(`${outModelBase}`, [].concat(sTIBA, sSTDT));
+                    // publish(`${outModelBase}GrandTotals`, { ... });
 
                     if (exposeBreakdowns) {
+                        // TIBA con Ubicacion
                         publish(`${outModelBase}TIBATransf`, onlyTIBA("totalTransf"));
                         publish(`${outModelBase}TIBAReactivo`, onlyTIBA("totalReactivo"));
                         publish(`${outModelBase}TIBATrans`, onlyTIBA("totalTrans"));
-                        publish(`${outModelBase}TIBAConexiones`, onlyTIBA("TotalConexiones"));
+                        publish(`${outModelBase}TIBAConexiones`, onlyTIBA("totalConexiones"));
                         publish(`${outModelBase}TIBATotal`, onlyTIBA("totalNemo"));
+                        // if (needPremio) publish(`${outModelBase}TIBAPremio`, onlyTIBA("totalPremio"));
 
+                        // STDT normal
                         publish(`${outModelBase}STDTTransf`, onlySTDT("totalTransf"));
                         publish(`${outModelBase}STDTReactivo`, onlySTDT("totalReactivo"));
                         publish(`${outModelBase}STDTTrans`, onlySTDT("totalTrans"));
-                        publish(`${outModelBase}STDTConexiones`, onlySTDT("TotalConexiones"));
+                        publish(`${outModelBase}STDTConexiones`, onlySTDT("totalConexiones"));
                         publish(`${outModelBase}STDTTotal`, onlySTDT("totalNemo"));
+                        // if (needPremio) publish(`${outModelBase}STDTPremio`, onlySTDT("totalPremio"));
                     }
 
-                    return [].concat(sTIBA, sSTDT);
+                    return { TIBA: sTIBA, STDT: sSTDT };
                 } else {
-                    const { summary, only, grandTotals } = buildSummary(rowsAll);
+                    // Empresa distinta de 300: como siempre
+                    const { summary, only, grandTotals } = buildSummary(rowsAll, needPremio ? buildPremioMapFromIngresos(rowsAll) : undefined);
                     publish(outModelBase, summary);
-                    publish(`${outModelBase}GrandTotals`, grandTotals);
+                    publish(`${outModelBase}GrandTotals`, [grandTotals]);
 
                     if (exposeBreakdowns) {
                         publish(`${outModelBase}Transf`, only("totalTransf"));
                         publish(`${outModelBase}Reactivo`, only("totalReactivo"));
                         publish(`${outModelBase}Trans`, only("totalTrans"));
-                        publish(`${outModelBase}Conexiones`, only("TotalConexiones"));
+                        publish(`${outModelBase}Conexiones`, only("totalConexiones"));
                         publish(`${outModelBase}Total`, only("totalNemo"));
+                        // if (needPremio) publish(`${outModelBase}Premio`, only("totalPremio"));
                     }
 
                     return summary;
                 }
             },
+
+
             rebuildAggModels: function () {
 
                 // Ingresos
@@ -1900,8 +1839,6 @@ sap.ui.define([
                     }
                 });
             },
-
-
-
+        
         });
     });

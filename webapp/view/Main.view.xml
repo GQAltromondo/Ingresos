@@ -1,70 +1,51 @@
 <mvc:View controllerName="transener.ingresos.controller.Main"
-    xmlns:mvc="sap.ui.core.mvc"
-    xmlns:core="sap.ui.core"
-    xmlns:t="sap.ui.table" displayBlock="true"
-    xmlns="sap.m" width="100%">
-    <Page id="page" title="{i18n>title}">
-        <content />
-
-        <Panel width="100%">
-            <HBox width="100%" justifyContent="SpaceBetween" >
-            <HBox width="100%" justifyContent="Start" alignItems="End" >
-                <VBox class="sapUiSmallMarginEnd">
-                    <Label text="Desde"/>
-                    <DatePicker value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
-                </VBox>
-                <VBox class="sapUiSmallMarginEnd">
-                    <Label text="Hasta"/>
-                    <DatePicker value="{viewModel>/fechaHasta}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
-                </VBox>
-
-                <VBox>
-                    <Button text="Buscar" press="loadData"/>
-                </VBox>
-                </HBox>
-                <HBox width="100%" justifyContent="Start" alignItems="End">
-                <VBox class="sapUiLargeMarginBegin">
-                <HBox alignItems="Center" >
-                 <Button text="Filtros Avanzados" icon="sap-icon://filter"  type="Emphasized" press="onOpenFilterDialog" class="sapUiSmallMarginEnd"/>
-               <Button
-  text="Limpiar filtros"
-  icon="sap-icon://reset"
-  press=".onClearFilters"
-  /></HBox>
-                </VBox>
-                </HBox>
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:t="sap.ui.table" displayBlock="true"
+  xmlns="sap.m" width="100%">
+  <Page id="page" title="{i18n>title}">
+    <content />
+    <Panel width="100%">
+      <HBox width="100%" justifyContent="SpaceBetween">
+        <HBox width="100%" justifyContent="Start" alignItems="End">
+          <VBox class="sapUiSmallMarginEnd">
+            <Label text="Desde"/>
+            <DatePicker value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
+          </VBox>
+          <VBox class="sapUiSmallMarginEnd">
+            <Label text="Hasta"/>
+            <DatePicker value="{viewModel>/fechaHasta}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
+          </VBox>
+          <VBox>
+            <Button text="Buscar" press="loadData"/>
+          </VBox>
+        </HBox>
+        <HBox width="100%" justifyContent="Start" alignItems="End">
+          <VBox class="sapUiLargeMarginBegin">
+            <HBox alignItems="Center">
+              <Button text="Filtros Avanzados" icon="sap-icon://filter" type="Emphasized" press="onOpenFilterDialog" class="sapUiSmallMarginEnd"/>
+              <Button text="Limpiar filtros" icon="sap-icon://reset" press=".onClearFilters" />
             </HBox>
-            <HBox ></HBox>
-        </Panel>
-        <HBox justifyContent="End" class="background" >
-         <Button
-  text="{= ${viewModel>/editable} ? 'Guardar Cambios' : 'Modo Edición'}"
-  icon="{= ${viewModel>/editable} ? 'sap-icon://save' : 'sap-icon://edit'}"
-  type="Emphasized"
-  press=".onEditSavePress"
-  class="sapUiSmallMarginEnd"/>
-    <Button
-  text="Cerrar Edición"
-  icon="sap-icon://request"
-  type="Reject"
-  press=".onEditSavePress"
-  visible="{viewModel>/editable}"
-  class="sapUiSmallMarginEnd"/>
-
-           <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento" class="sapUiSmallMarginEnd"/>
-           </HBox>
-        <VBox id="fragmentContainer" />
-        <!-- <core:Fragment fragmentName="transener.ingresos.fragments.Transener.FragmentTransener" type="XML" />
-           <core:Fragment fragmentName="transener.ingresos.fragments.Transba.FragmentTransba" type="XML" /> -->
+          </VBox>
+        </HBox>
+      </HBox>
+      <HBox ></HBox>
+    </Panel>
+    <HBox justifyContent="End" class="background">
+      <Button text="{= ${viewModel>/editable} ? 'Guardar Cambios' : 'Modo Edición'}" icon="{= ${viewModel>/editable} ? 'sap-icon://save' : 'sap-icon://edit'}" type="Emphasized" press=".onEditSavePress" class="sapUiSmallMarginEnd"/>
+      <Button text="Cerrar Edición" icon="sap-icon://request" type="Reject" press=".onEditSavePress" visible="{viewModel>/editable}" class="sapUiSmallMarginEnd"/>
+      <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento" class="sapUiSmallMarginEnd"/>
+      <Button text="Exportar Todo" type="Emphasized" press="onExportarTodo" class="sapUiSmallMarginEnd"/>
+    </HBox>
+    <VBox id="fragmentContainer" />
+   
     <footer>
       <Toolbar>
         <content>
-       
           <ToolbarSpacer />
           <Text text="V{appCurrentInfo>/version}" />
-
         </content>
       </Toolbar>
     </footer>
-    </Page>
+  </Page>
 </mvc:View>

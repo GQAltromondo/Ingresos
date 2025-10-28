@@ -37,7 +37,10 @@
 </ScrollContainer>
 
                         <HBox width="50%" >
-                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspecialesEmpresa" type="XML" />
+                        <VBox >
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspecialesEmpresa" type="XML" class="sapUiMediumMarginBottom" />
+                            <core:Fragment fragmentName="transener.ingresos.fragments.Transener.RemuneracionAdicEspResumen" type="XML"/>
+                       </VBox>
                         </HBox>
                     </VBox>
                 </IconTabFilter>

@@ -21,7 +21,7 @@
                     
                     </VBox>
                 </IconTabFilter>
-                <IconTabFilter text="Resumen">
+                <IconTabFilter  text="Resumen">
                                  <ScrollContainer
     horizontal="true"
     vertical="false"

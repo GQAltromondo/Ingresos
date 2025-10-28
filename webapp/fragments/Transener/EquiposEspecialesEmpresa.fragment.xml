@@ -12,7 +12,7 @@
 				<Title text="Equipos especiales" level="H3" />
 			</contentLeft>
 			<contentRight>
-					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportEquiposEspeciales"/>
+					<Button icon="sap-icon://excel-attachment" text="Exportar" press=".onExportResumenEquiposEspeciales"/>
 				</contentRight>
 		</Bar>
 	</t:extension>
@@ -42,7 +42,7 @@
 				</t:template>
 			</t:Column>
 		
-				<!-- <t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
+				<t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
 				<t:label>
 
 					<Label text="Premio" />
@@ -53,7 +53,7 @@
 						<Text text="{path:'EquiposEspeciales>Premio',formatter:'.formatCurrency'}" />
 					</HBox>
 				</t:template>
-			</t:Column> -->
+			</t:Column>
 			
 			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px" visible="false">
 				<t:label>
