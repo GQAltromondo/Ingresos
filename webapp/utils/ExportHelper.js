@@ -220,7 +220,7 @@ sap.ui.define([
         onExportResumenIngNetoEquipos(oView) {
             const a = _ensureData(_getData(oView, "ResumenIngNeto"));
             if (!a) return;
-            _buildSpreadsheet(C.ResumenSTDT, a, "ResumenIngNeto.xlsx");
+            _buildSpreadsheet(C.ResumenSTDTNeto, a, "ResumenIngNeto.xlsx");
         },
        exportarTodoTR: function (oView, opts = { computeTotalsWhenMissing: true }) {
     // === helpers locales (requieren _getData y _ensureData existentes en este helper) ===
