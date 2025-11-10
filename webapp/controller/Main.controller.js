@@ -735,14 +735,15 @@ sap.ui.define([
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
                 // === Base sólo con CheckPremio === true ===
-                // const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                // const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);'
-                const baseIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                 const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                 const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                //const baseIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
+                //const baseTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
                 const baseEsp = aEsp.reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
                 const baseAdicEsp = aAdicEsp.reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
 
-                const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
+                const totalRem = baseIng + baseEsp + baseAdicEsp;
+              //  const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
 
                 if (totalRem <= 0) {
                     sap.m.MessageToast.show("No hay ítems seleccionados con CheckPremio para distribuir.");
@@ -752,7 +753,7 @@ sap.ui.define([
                 const asignarPremio = (arr, getBase) => {
                     arr.forEach(it => {
                         const calculo = it?.CalculoPremio ?? '';
-                        if (calculo === '' || calculo === 'X') {
+                        if (calculo === 'X') {
                             const base = toNumber(getBase(it));
                             const porcentaje = base / totalRem;
                             const valor = porcentaje * premioTotal;
@@ -766,7 +767,7 @@ sap.ui.define([
 
 
                 asignarPremio(aIng, it => it.RemNeta);
-                asignarPremio(aTiba, it => it.RemNeta);
+               // asignarPremio(aTiba, it => it.RemNeta);
                 asignarPremio(aEsp, it => it.ValorMes);
                 asignarPremio(aAdicEsp, it => it.RemuMensual);
 
@@ -1167,6 +1168,7 @@ sap.ui.define([
             },
 
 
+     
             // _buildAggregatesFromIngresosEquipos: function ({
             //     sumField = "RemBruta",
             //     valueSelector = null,
@@ -1246,7 +1248,7 @@ sap.ui.define([
             //     // TIBA sólo si empresa 300
             //     const inM_TIBA = isSoc300 ? this.getView().getModel("IngresosEquiposTIBA") : null;
 
-            //     // ===== Premio por Nemo: se activa cuando el modelo de salida es ResumenIngNeto o IngNeto
+            //     // ===== Premio: activo cuando el modelo de salida es ResumenIngNeto o IngNeto
             //     const needPremio =
             //         outModelBase === "ResumenIngNeto" || outModelBase === "IngNeto";
 
@@ -1267,61 +1269,71 @@ sap.ui.define([
             //         if (isSoc300) {
             //             publish(`${outModelBase}TIBA`, []);
             //             publish(`${outModelBase}STDT`, []);
-            //             publish(`${outModelBase}`, []);
             //             const zeros = needPremio
             //                 ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
             //                 : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
-            //             publish(`${outModelBase}TIBAGrandTotals`, zeros);
-            //             publish(`${outModelBase}STDTGrandTotals`, zeros);
-            //             publish(`${outModelBase}GrandTotals`, zeros);
+            //             publish(`${outModelBase}TIBAGrandTotals`, [zeros]);
+            //             publish(`${outModelBase}STDTGrandTotals`, [zeros]);
             //         } else {
             //             publish(outModelBase, []);
             //             const zeros = needPremio
             //                 ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
             //                 : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
-            //             publish(`${outModelBase}GrandTotals`, zeros);
+            //             publish(`${outModelBase}GrandTotals`, [zeros]);
             //         }
             //         return [];
             //     }
 
-            //     // Cargar filas fuente según regla empresa 300
+            //     // Cargar filas
             //     const rowsSTDT = getRows(inM_STDT);
             //     const rowsTIBA = isSoc300 ? getRows(inM_TIBA) : [];
             //     const rowsAll = isSoc300 ? rowsSTDT.concat(rowsTIBA) : rowsSTDT;
 
-            //     // ===== construir mapas de Premio por Nemo a partir de IngresosEquipos =====
+            //     // ===== helpers extra para TIBA (Ubicacion) =====
+            //     const getUbi = (r) => String(r?.Ubicacion ?? r?.ubicacion ?? "").trim();
+
+            //     const buildPremioMapByKey = (rows, keyFn) => {
+            //         const map = new Map();
+            //         for (const r of rows || []) {
+            //             const k = keyFn(r);
+            //             const premio = toNumber(r?.Premio);
+            //             map.set(k, add5(map.get(k) || 0, premio));
+            //         }
+            //         return map;
+            //     };
+
+            //     // ===== Mapas de Premio (según ámbito) =====
             //     const buildPremioMapFromIngresos = (rows) => {
             //         const map = new Map();
             //         for (const r of rows || []) {
             //             const nemo = String(r?.Nemo ?? "").trim() || "---";
-            //             const premio = toNumber(r?.Premio); // <-- si el campo se llama distinto, ajustalo acá
+            //             const premio = toNumber(r?.Premio);
             //             map.set(nemo, add5(map.get(nemo) || 0, premio));
             //         }
             //         return map;
             //     };
 
             //     const premioMapSTDT = needPremio ? buildPremioMapFromIngresos(rowsSTDT) : null;
-            //     const premioMapTIBA = needPremio && isSoc300 ? buildPremioMapFromIngresos(rowsTIBA) : null;
-            //     const premioMapALL = needPremio
-            //         ? (isSoc300
-            //             ? (() => {
-            //                 const m = new Map(premioMapSTDT || []);
-            //                 for (const [k, v] of (premioMapTIBA || new Map()).entries()) {
-            //                     m.set(k, add5(m.get(k) || 0, v));
-            //                 }
-            //                 return m;
-            //             })()
-            //             : (premioMapSTDT || new Map()))
+
+            //     // TIBA: clave compuesta "NEMO|UBI" para poder guardar premio por cada ubicación
+            //     const premioMapTIBA = (needPremio && isSoc300)
+            //         ? buildPremioMapByKey(rowsTIBA, (r) => {
+            //             const nemo = String(r?.Nemo ?? "").trim() || "---";
+            //             const ubi = getUbi(r) || "";
+            //             return `${nemo}|${ubi}`;
+            //         })
             //         : null;
 
-            //     // ===== build summary =====
+              
+
+            //     // ===== builders de resumen =====
+            //     // 1) STDT normal (por Nemo)
             //     const buildSummary = (inputRows, premioMapForScope) => {
             //         const agg = new Map();
-            //         for (const r of inputRows) {
+            //         for (const r of inputRows || []) {
             //             const nemo = String(r?.Nemo ?? "").trim() || "---";
             //             const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
             //             if (!bucket) continue;
-
             //             const val = pickValue(r) || 0;
 
             //             if (!agg.has(nemo)) {
@@ -1332,10 +1344,9 @@ sap.ui.define([
             //                     totalTrans: 0,
             //                     totalConexiones: 0,
             //                     totalNemo: 0,
-            //                     totalPremio: 0 // queda en 0 cuando no aplica
+            //                     totalPremio: 0
             //                 });
             //             }
-
             //             const node = agg.get(nemo);
             //             if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
             //             if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
@@ -1375,51 +1386,110 @@ sap.ui.define([
             //         return { summary: arr, only, grandTotals };
             //     };
 
+            //     // 2) TIBA con Ubicacion (agrupa por Nemo+Ubicacion y añade propiedad Ubicacion en salida)
+            //     const buildSummaryWithUbicacion = (inputRows, premioMapForScope) => {
+            //         const agg = new Map(); // key: Nemo|Ubicacion
+            //         for (const r of inputRows || []) {
+            //             const nemo = String(r?.Nemo ?? "").trim() || "---";
+            //             const ubi = getUbi(r) || "";
+            //             const key = `${nemo}|${ubi}`;
+            //             const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
+            //             if (!bucket) continue;
+            //             const val = pickValue(r) || 0;
+
+            //             if (!agg.has(key)) {
+            //                 agg.set(key, {
+            //                     Nemo: nemo,
+            //                     Ubicacion: ubi,  // <- NUEVO campo en el modelo de salida (solo TIBA)
+            //                     totalTransf: 0,
+            //                     totalReactivo: 0,
+            //                     totalTrans: 0,
+            //                     totalConexiones: 0,
+            //                     totalNemo: 0,
+            //                     totalPremio: 0
+            //                 });
+            //             }
+            //             const node = agg.get(key);
+            //             if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
+            //             if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
+            //             if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
+            //             if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
+            //         }
+
+            //         const arr = Array.from(agg.values()).map(n => {
+            //             const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+            //             if (needPremio) {
+            //                 const premio = toNumber(premioMapForScope?.get(`${n.Nemo}|${n.Ubicacion}`));
+            //                 return { ...n, totalNemo, totalPremio: premio };
+            //             }
+            //             return { ...n, totalNemo };
+            //         });
+
+            //         // Orden: por Nemo según customOrder y luego por Ubicacion
+            //         arr.sort((a, b) => {
+            //             const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
+            //             const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
+            //             const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
+            //             if (ai !== bi) return ai - bi;
+            //             return String(a.Ubicacion || "").localeCompare(String(b.Ubicacion || ""), undefined, { numeric: true });
+            //         });
+
+            //         const only = (field) => arr.map(({ Nemo, Ubicacion, [field]: v }) => ({ Nemo, Ubicacion, [field]: v }));
+
+            //         const grandTotals = arr.reduce((acc, n) => ({
+            //             totalTransf: add5(acc.totalTransf, n.totalTransf),
+            //             totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
+            //             totalTrans: add5(acc.totalTrans, n.totalTrans),
+            //             totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+            //             totalNemo: add5(acc.totalNemo, n.totalNemo),
+            //             ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+            //         }), needPremio
+            //             ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            //             : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
+
+            //         return { summary: arr, only, grandTotals };
+            //     };
+
             //     // ===== publicar =====
             //     if (isSoc300) {
-            //         const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } = buildSummary(rowsTIBA, needPremio ? premioMapTIBA : undefined);
-            //         const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } = buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
+            //         // ---- TIBA: Nemo + Ubicacion (con columna Ubicacion en salida)
+            //         const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } =
+            //             buildSummaryWithUbicacion(rowsTIBA, needPremio ? premioMapTIBA : undefined);
+
+            //         // ---- STDT: igual que siempre (por Nemo)
+            //         const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } =
+            //             buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
 
             //         // modelos separados
-            //         publish(`${outModelBase}TIBA`, sTIBA);
+            //         publish(`${outModelBase}TIBA`, sTIBA);                
             //         publish(`${outModelBase}TIBAGrandTotals`, [gTIBA]);
+
             //         publish(`${outModelBase}STDT`, sSTDT);
             //         publish(`${outModelBase}STDTGrandTotals`, [gSTDT]);
 
-            //         // alias combinado bajo el nombre base (compatibilidad con bindings existentes)
-            //         publish(`${outModelBase}`, [].concat(sTIBA, sSTDT));
-            //         publish(`${outModelBase}GrandTotals`, {
-            //             totalTransf: add5(gTIBA.totalTransf, gSTDT.totalTransf),
-            //             totalReactivo: add5(gTIBA.totalReactivo, gSTDT.totalReactivo),
-            //             totalTrans: add5(gTIBA.totalTrans, gSTDT.totalTrans),
-            //             totalConexiones: add5(gTIBA.totalConexiones, gSTDT.totalConexiones),
-            //             totalNemo: add5(gTIBA.totalNemo, gSTDT.totalNemo),
-            //             ...(needPremio ? { totalPremio: add5(gTIBA.totalPremio, gSTDT.totalPremio) } : {})
-            //         });
-
+                 
             //         if (exposeBreakdowns) {
+            //             // TIBA con Ubicacion
             //             publish(`${outModelBase}TIBATransf`, onlyTIBA("totalTransf"));
             //             publish(`${outModelBase}TIBAReactivo`, onlyTIBA("totalReactivo"));
             //             publish(`${outModelBase}TIBATrans`, onlyTIBA("totalTrans"));
             //             publish(`${outModelBase}TIBAConexiones`, onlyTIBA("totalConexiones"));
             //             publish(`${outModelBase}TIBATotal`, onlyTIBA("totalNemo"));
+                    
 
+            //             // STDT normal
             //             publish(`${outModelBase}STDTTransf`, onlySTDT("totalTransf"));
             //             publish(`${outModelBase}STDTReactivo`, onlySTDT("totalReactivo"));
             //             publish(`${outModelBase}STDTTrans`, onlySTDT("totalTrans"));
             //             publish(`${outModelBase}STDTConexiones`, onlySTDT("totalConexiones"));
             //             publish(`${outModelBase}STDTTotal`, onlySTDT("totalNemo"));
-
-            //             // Si querés exponer también los desglose de Premio:
-            //             // if (needPremio) {
-            //             //   publish(`${outModelBase}TIBAPremio`, onlyTIBA("totalPremio"));
-            //             //   publish(`${outModelBase}STDTPremio`, onlySTDT("totalPremio"));
-            //             // }
+       
             //         }
 
-            //         return [].concat(sTIBA, sSTDT);
+            //         return { TIBA: sTIBA, STDT: sSTDT };
             //     } else {
-            //         const { summary, only, grandTotals } = buildSummary(rowsAll, needPremio ? premioMapALL : undefined);
+                  
+            //         const { summary, only, grandTotals } = buildSummary(rowsAll, needPremio ? buildPremioMapFromIngresos(rowsAll) : undefined);
             //         publish(outModelBase, summary);
             //         publish(`${outModelBase}GrandTotals`, [grandTotals]);
 
@@ -1428,352 +1498,346 @@ sap.ui.define([
             //             publish(`${outModelBase}Reactivo`, only("totalReactivo"));
             //             publish(`${outModelBase}Trans`, only("totalTrans"));
             //             publish(`${outModelBase}Conexiones`, only("totalConexiones"));
-            //             publish(`${outModelBase}Total`, only("totalNemo"));
-            //             // if (needPremio) publish(`${outModelBase}Premio`, only("totalPremio"));
+            //             publish(`${outModelBase}Total`, only("totalNemo"));         
             //         }
 
             //         return summary;
             //     }
             // },
-            _buildAggregatesFromIngresosEquipos: function ({
-                sumField = "RemBruta",
-                valueSelector = null,
-                inModel = "IngresosEquipos",   // STDT
-                outModelBase = "ResumenIng",
-                exposeBreakdowns = false
-            } = {}) {
-                const JSONModel = sap.ui.model.json.JSONModel;
 
-                // ===== helpers =====
-                const normalize = (s) => String(s ?? "")
-                    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                    .toUpperCase().trim();
+_buildAggregatesFromIngresosEquipos: function ({
+    sumField = "RemBruta",
+    valueSelector = null,
+    inModel = "IngresosEquipos",   // STDT
+    outModelBase = "ResumenIng",
+    exposeBreakdowns = false
+} = {}) {
+    const JSONModel = sap.ui.model.json.JSONModel;
 
-                const toNumber = (v) => {
-                    if (v === null || v === undefined || v === "") return 0;
-                    if (typeof v === "number") return Number.isFinite(v) ? parseFloat(v.toFixed(5)) : 0;
-                    const s = String(v).trim();
-                    if (!s) return 0;
-                    const normalized = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".")
-                        : s.replace(",", ".");
-                    const n = parseFloat(normalized);
-                    return Number.isFinite(n) ? parseFloat(n.toFixed(5)) : 0;
-                };
+    // ===== helpers =====
+    const normalize = (s) => String(s ?? "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase().trim();
 
-                // Para evitar errores de coma flotante acumulativa
-                const add5 = (a, b) => parseFloat(((a || 0) + (b || 0)).toFixed(5));
+    const toNumber = (v) => {
+        if (v === null || v === undefined || v === "") return 0;
+        if (typeof v === "number") return Number.isFinite(v) ? parseFloat(v.toFixed(5)) : 0;
+        const s = String(v).trim();
+        if (!s) return 0;
+        const normalized = (s.includes(",") && s.includes(".")) ? s.replace(/\./g, "").replace(",", ".")
+            : s.replace(",", ".");
+        const n = parseFloat(normalized);
+        return Number.isFinite(n) ? parseFloat(n.toFixed(5)) : 0;
+    };
 
-                const pickValue = (row) => {
-                    if (typeof valueSelector === "function") return toNumber(valueSelector(row));
-                    return toNumber(row?.[sumField]);
-                };
+    const add5 = (a, b) => parseFloat(((a || 0) + (b || 0)).toFixed(5));
 
-                const bucketOf = (tipo) => {
-                    const t = normalize(tipo);
-                    if (t.includes("CON")) return "Conexiones";
-                    if (t.startsWith("TRA") || t.includes("TRANSF")) return "Transf";
-                    if (t.includes("LIN") || t.includes("LINEA")) return "Trans";
-                    return "Reactivo";
-                };
+    const pickValue = (row) => {
+        if (typeof valueSelector === "function") return toNumber(valueSelector(row));
+        return toNumber(row?.[sumField]);
+    };
 
-                const customOrder = [
-                    "TRANSENE", "ENCORAWT", "TPORTEAT", "COBRALRT", "INTESA3T", "INTESA2T", "INTESA4T",
-                    "TRANCUYT", "INTESA6T", "LICASAAT", "INTESA7T", "CATELECT", "TRIOCORT", "INTSAROT",
-                    "INTRERIT", "INTATLAT", "TRACOBAT", "INTESART", "YACYLECT", "LITLSAWT", "LITLSGET",
-                    "LITLSA2T", "LINSAFAT", "LIMSASAT", "TINDBABT", "CTMERTIT", "TESARGAT"
-                ];
-                const orderMap = new Map(customOrder.map((code, idx) => [code, idx]));
+    const bucketOf = (tipo) => {
+        const t = normalize(tipo);
+        if (t.includes("CON")) return "Conexiones";
+        if (t.startsWith("TRA") || t.includes("TRANSF")) return "Transf";
+        if (t.includes("LIN") || t.includes("LINEA")) return "Trans";
+        return "Reactivo";
+    };
 
-                const asArray = (v) => {
-                    if (!v) return [];
-                    if (Array.isArray(v)) return v;
-                    if (v.results && Array.isArray(v.results)) return v.results;
-                    return [v];
-                };
+    const customOrder = [
+        "TRANSENE", "ENCORAWT", "TPORTEAT", "COBRALRT", "INTESA3T", "INTESA2T", "INTESA4T",
+        "TRANCUYT", "INTESA6T", "LICASAAT", "INTESA7T", "CATELECT", "TRIOCORT", "INTSAROT",
+        "INTRERIT", "INTATLAT", "TRACOBAT", "INTESART", "YACYLECT", "LITLSAWT", "LITLSGET",
+        "LITLSA2T", "LINSAFAT", "LIMSASAT", "TINDBABT", "CTMERTIT", "TESARGAT"
+    ];
+    const orderMap = new Map(customOrder.map((code, idx) => [code, idx]));
 
-                const publish = (name, data) => {
-                    const model = new JSONModel(Array.isArray(data) ? data : (data || {}));
-                    this.getView().setModel(model, name);
-                    const m = this.getView().getModel(name);
-                    if (m && m.refresh) m.refresh(true);
-                };
+    const asArray = (v) => {
+        if (!v) return [];
+        if (Array.isArray(v)) return v;
+        if (v.results && Array.isArray(v.results)) return v.results;
+        return [v];
+    };
 
-                // ===== sociedad segura =====
-                let sociedad = "100";
-                try {
-                    sociedad =
-                        this.getView().getModel("Empresa")?.getProperty("/selectedSociety") ??
-                        (window.ModelHelper ? ModelHelper.getModel(this.getView(), "Empresa")?.getProperty("/selectedSociety") : null) ??
-                        "100";
-                } catch (e) { /* fallback */ }
-                const isSoc300 = String(sociedad) === "300";
+    const publish = (name, data) => {
+        const model = new JSONModel(Array.isArray(data) ? data : (data || {}));
+        this.getView().setModel(model, name);
+        const m = this.getView().getModel(name);
+        if (m && m.refresh) m.refresh(true);
+    };
 
-                // ===== obtener modelos de entrada =====
-                // STDT sale del inModel (por defecto "IngresosEquipos")
-                const inM_STDT = this.getView().getModel(inModel);
-                // TIBA sólo si empresa 300
-                const inM_TIBA = isSoc300 ? this.getView().getModel("IngresosEquiposTIBA") : null;
+    // ===== sociedad segura =====
+    let sociedad = "100";
+    try {
+        sociedad =
+            this.getView().getModel("Empresa")?.getProperty("/selectedSociety") ??
+            (window.ModelHelper ? ModelHelper.getModel(this.getView(), "Empresa")?.getProperty("/selectedSociety") : null) ??
+            "100";
+    } catch (e) { /* fallback */ }
+    const isSoc300 = String(sociedad) === "300";
 
-                // ===== Premio: activo cuando el modelo de salida es ResumenIngNeto o IngNeto
-                const needPremio =
-                    outModelBase === "ResumenIngNeto" || outModelBase === "IngNeto";
+    // ===== obtener modelos de entrada =====
+    const inM_STDT = this.getView().getModel(inModel);               // STDT
+    const inM_TIBA = isSoc300 ? this.getView().getModel("IngresosEquiposTIBA") : null;
+    const inM_EE   = !isSoc300 ? this.getView().getModel("EquiposEspeciales") : null; // <- NUEVO (input directo)
 
-                const getRows = (model) => {
-                    if (!model) return [];
-                    try {
-                        const raw = (typeof model.getData === "function")
-                            ? model.getData()
-                            : model.getProperty("/");
-                        return asArray(raw);
-                    } catch (e) {
-                        return [];
-                    }
-                };
+    // ===== Premio: activo cuando el modelo de salida es ResumenIngNeto o IngNeto
+    const needPremio = outModelBase === "ResumenIngNeto" || outModelBase === "IngNeto";
 
-                // si no existe ninguno, publicar vacíos y salir
-                if (!inM_STDT && !inM_TIBA) {
-                    if (isSoc300) {
-                        publish(`${outModelBase}TIBA`, []);
-                        publish(`${outModelBase}STDT`, []);
-                        const zeros = needPremio
-                            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
-                            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
-                        publish(`${outModelBase}TIBAGrandTotals`, [zeros]);
-                        publish(`${outModelBase}STDTGrandTotals`, [zeros]);
-                    } else {
-                        publish(outModelBase, []);
-                        const zeros = needPremio
-                            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
-                            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
-                        publish(`${outModelBase}GrandTotals`, [zeros]);
-                    }
-                    return [];
-                }
+    const getRows = (model) => {
+        if (!model) return [];
+        try {
+            const raw = (typeof model.getData === "function") ? model.getData() : model.getProperty("/");
+            return asArray(raw);
+        } catch (e) {
+            return [];
+        }
+    };
 
-                // Cargar filas
-                const rowsSTDT = getRows(inM_STDT);
-                const rowsTIBA = isSoc300 ? getRows(inM_TIBA) : [];
-                const rowsAll = isSoc300 ? rowsSTDT.concat(rowsTIBA) : rowsSTDT;
+    // si no existe ninguno, publicar vacíos y salir
+    if (!inM_STDT && !inM_TIBA && (!inM_EE || isSoc300)) {
+        if (isSoc300) {
+            publish(`${outModelBase}TIBA`, []);
+            publish(`${outModelBase}STDT`, []);
+            const zeros = needPremio
+                ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+            publish(`${outModelBase}TIBAGrandTotals`, [zeros]);
+            publish(`${outModelBase}STDTGrandTotals`, [zeros]);
+        } else {
+            publish(outModelBase, []);
+            const zeros = needPremio
+                ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+                : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 };
+            publish(`${outModelBase}GrandTotals`, [zeros]);
+                        publish("EquiposEspecialesGrandTotals", [{ ValorMesTotal: 0, PremioTotal: 0, TotalGeneral: 0 }]);
+        }
+        return [];
+    }
 
-                // ===== helpers extra para TIBA (Ubicacion) =====
-                const getUbi = (r) => String(r?.Ubicacion ?? r?.ubicacion ?? "").trim();
+    // Cargar filas
+    const rowsSTDT = getRows(inM_STDT);
+    const rowsTIBA = isSoc300 ? getRows(inM_TIBA) : [];
+    const rowsAll  = isSoc300 ? rowsSTDT.concat(rowsTIBA) : rowsSTDT;
 
-                const buildPremioMapByKey = (rows, keyFn) => {
-                    const map = new Map();
-                    for (const r of rows || []) {
-                        const k = keyFn(r);
-                        const premio = toNumber(r?.Premio);
-                        map.set(k, add5(map.get(k) || 0, premio));
-                    }
-                    return map;
-                };
+    // ===== helpers extra para TIBA (Ubicacion) =====
+    const getUbi = (r) => String(r?.Ubicacion ?? r?.ubicacion ?? "").trim();
 
-                // ===== Mapas de Premio (según ámbito) =====
-                const buildPremioMapFromIngresos = (rows) => {
-                    const map = new Map();
-                    for (const r of rows || []) {
-                        const nemo = String(r?.Nemo ?? "").trim() || "---";
-                        const premio = toNumber(r?.Premio);
-                        map.set(nemo, add5(map.get(nemo) || 0, premio));
-                    }
-                    return map;
-                };
+    const buildPremioMapByKey = (rows, keyFn) => {
+        const map = new Map();
+        for (const r of rows || []) {
+            const k = keyFn(r);
+            const premio = toNumber(r?.Premio);
+            map.set(k, add5(map.get(k) || 0, premio));
+        }
+        return map;
+    };
 
-                const premioMapSTDT = needPremio ? buildPremioMapFromIngresos(rowsSTDT) : null;
+    const buildPremioMapFromIngresos = (rows) => {
+        const map = new Map();
+        for (const r of rows || []) {
+            const nemo = String(r?.Nemo ?? "").trim() || "---";
+            const premio = toNumber(r?.Premio);
+            map.set(nemo, add5(map.get(nemo) || 0, premio));
+        }
+        return map;
+    };
 
-                // TIBA: clave compuesta "NEMO|UBI" para poder guardar premio por cada ubicación
-                const premioMapTIBA = (needPremio && isSoc300)
-                    ? buildPremioMapByKey(rowsTIBA, (r) => {
-                        const nemo = String(r?.Nemo ?? "").trim() || "---";
-                        const ubi = getUbi(r) || "";
-                        return `${nemo}|${ubi}`;
-                    })
-                    : null;
+    const premioMapSTDT = needPremio ? buildPremioMapFromIngresos(rowsSTDT) : null;
 
-                // Para NO usar combinada: no construimos mapa ALL cuando isSoc300.
+    // TIBA: clave compuesta "NEMO|UBI"
+    const premioMapTIBA = (needPremio && isSoc300)
+        ? buildPremioMapByKey(rowsTIBA, (r) => {
+            const nemo = String(r?.Nemo ?? "").trim() || "---";
+            const ubi = getUbi(r) || "";
+            return `${nemo}|${ubi}`;
+        })
+        : null;
 
-                // ===== builders de resumen =====
-                // 1) STDT normal (por Nemo)
-                const buildSummary = (inputRows, premioMapForScope) => {
-                    const agg = new Map();
-                    for (const r of inputRows || []) {
-                        const nemo = String(r?.Nemo ?? "").trim() || "---";
-                        const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
-                        if (!bucket) continue;
-                        const val = pickValue(r) || 0;
+    // ===== builders de resumen =====
+    const buildSummary = (inputRows, premioMapForScope) => {
+        const agg = new Map();
+        for (const r of inputRows || []) {
+            const nemo = String(r?.Nemo ?? "").trim() || "---";
+            const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
+            if (!bucket) continue;
+            const val = pickValue(r) || 0;
 
-                        if (!agg.has(nemo)) {
-                            agg.set(nemo, {
-                                Nemo: nemo,
-                                totalTransf: 0,
-                                totalReactivo: 0,
-                                totalTrans: 0,
-                                totalConexiones: 0,
-                                totalNemo: 0,
-                                totalPremio: 0
-                            });
-                        }
-                        const node = agg.get(nemo);
-                        if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
-                        if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
-                        if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
-                        if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
-                    }
+            if (!agg.has(nemo)) {
+                agg.set(nemo, {
+                    Nemo: nemo,
+                    totalTransf: 0,
+                    totalReactivo: 0,
+                    totalTrans: 0,
+                    totalConexiones: 0,
+                    totalNemo: 0,
+                    totalPremio: 0
+                });
+            }
+            const node = agg.get(nemo);
+            if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
+            if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
+            if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
+            if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
+        }
 
-                    const arr = Array.from(agg.values()).map(n => {
-                        const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
-                        if (needPremio) {
-                            const premio = toNumber(premioMapForScope?.get(n.Nemo));
-                            return { ...n, totalNemo, totalPremio: premio };
-                        }
-                        return { ...n, totalNemo };
-                    });
+        const arr = Array.from(agg.values()).map(n => {
+            const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+            if (needPremio) {
+                const premio = toNumber(premioMapForScope?.get(n.Nemo));
+                return { ...n, totalNemo, totalPremio: premio };
+            }
+            return { ...n, totalNemo };
+        });
 
-                    arr.sort((a, b) => {
-                        const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
-                        const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
-                        const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
-                        return (ai !== bi) ? ai - bi : a.Nemo.localeCompare(b.Nemo, undefined, { numeric: true });
-                    });
+        arr.sort((a, b) => {
+            const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
+            const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
+            const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
+            return (ai !== bi) ? ai - bi : a.Nemo.localeCompare(b.Nemo, undefined, { numeric: true });
+        });
 
-                    const only = (field) => arr.map(({ Nemo, [field]: v }) => ({ Nemo, [field]: v }));
+        const only = (field) => arr.map(({ Nemo, [field]: v }) => ({ Nemo, [field]: v }));
 
-                    const grandTotals = arr.reduce((acc, n) => ({
-                        totalTransf: add5(acc.totalTransf, n.totalTransf),
-                        totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
-                        totalTrans: add5(acc.totalTrans, n.totalTrans),
-                        totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
-                        totalNemo: add5(acc.totalNemo, n.totalNemo),
-                        ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
-                    }), needPremio
-                        ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
-                        : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
+        const grandTotals = arr.reduce((acc, n) => ({
+            totalTransf: add5(acc.totalTransf, n.totalTransf),
+            totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
+            totalTrans: add5(acc.totalTrans, n.totalTrans),
+            totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+            totalNemo: add5(acc.totalNemo, n.totalNemo),
+            ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+        }), needPremio
+            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
 
-                    return { summary: arr, only, grandTotals };
-                };
+        return { summary: arr, only, grandTotals };
+    };
 
-                // 2) TIBA con Ubicacion (agrupa por Nemo+Ubicacion y añade propiedad Ubicacion en salida)
-                const buildSummaryWithUbicacion = (inputRows, premioMapForScope) => {
-                    const agg = new Map(); // key: Nemo|Ubicacion
-                    for (const r of inputRows || []) {
-                        const nemo = String(r?.Nemo ?? "").trim() || "---";
-                        const ubi = getUbi(r) || "";
-                        const key = `${nemo}|${ubi}`;
-                        const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
-                        if (!bucket) continue;
-                        const val = pickValue(r) || 0;
+    const buildSummaryWithUbicacion = (inputRows, premioMapForScope) => {
+        const agg = new Map(); // key: Nemo|Ubicacion
+        for (const r of inputRows || []) {
+            const nemo = String(r?.Nemo ?? "").trim() || "---";
+            const ubi = String(r?.Ubicacion ?? r?.ubicacion ?? "").trim();
+            const key = `${nemo}|${ubi}`;
+            const bucket = bucketOf(r?.Tipoequipo ?? r?.tipoEquipo ?? r?.TipoEquipo);
+            if (!bucket) continue;
+            const val = pickValue(r) || 0;
 
-                        if (!agg.has(key)) {
-                            agg.set(key, {
-                                Nemo: nemo,
-                                Ubicacion: ubi,  // <- NUEVO campo en el modelo de salida (solo TIBA)
-                                totalTransf: 0,
-                                totalReactivo: 0,
-                                totalTrans: 0,
-                                totalConexiones: 0,
-                                totalNemo: 0,
-                                totalPremio: 0
-                            });
-                        }
-                        const node = agg.get(key);
-                        if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
-                        if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
-                        if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
-                        if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
-                    }
+            if (!agg.has(key)) {
+                agg.set(key, {
+                    Nemo: nemo,
+                    Ubicacion: ubi,
+                    totalTransf: 0,
+                    totalReactivo: 0,
+                    totalTrans: 0,
+                    totalConexiones: 0,
+                    totalNemo: 0,
+                    totalPremio: 0
+                });
+            }
+            const node = agg.get(key);
+            if (bucket === "Transf") node.totalTransf = add5(node.totalTransf, val);
+            if (bucket === "Reactivo") node.totalReactivo = add5(node.totalReactivo, val);
+            if (bucket === "Trans") node.totalTrans = add5(node.totalTrans, val);
+            if (bucket === "Conexiones") node.totalConexiones = add5(node.totalConexiones, val);
+        }
 
-                    const arr = Array.from(agg.values()).map(n => {
-                        const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
-                        if (needPremio) {
-                            const premio = toNumber(premioMapForScope?.get(`${n.Nemo}|${n.Ubicacion}`));
-                            return { ...n, totalNemo, totalPremio: premio };
-                        }
-                        return { ...n, totalNemo };
-                    });
+        const arr = Array.from(agg.values()).map(n => {
+            const totalNemo = parseFloat(((n.totalTransf || 0) + (n.totalReactivo || 0) + (n.totalTrans || 0) + (n.totalConexiones || 0)).toFixed(5));
+            if (needPremio) {
+                const premio = toNumber(premioMapForScope?.get(`${n.Nemo}|${n.Ubicacion}`));
+                return { ...n, totalNemo, totalPremio: premio };
+            }
+            return { ...n, totalNemo };
+        });
 
-                    // Orden: por Nemo según customOrder y luego por Ubicacion
-                    arr.sort((a, b) => {
-                        const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
-                        const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
-                        const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
-                        if (ai !== bi) return ai - bi;
-                        return String(a.Ubicacion || "").localeCompare(String(b.Ubicacion || ""), undefined, { numeric: true });
-                    });
+        arr.sort((a, b) => {
+            const ak = normalize(a.Nemo), bk = normalize(b.Nemo);
+            const ai = orderMap.has(ak) ? orderMap.get(ak) : Infinity;
+            const bi = orderMap.has(bk) ? orderMap.get(bk) : Infinity;
+            if (ai !== bi) return ai - bi;
+            return String(a.Ubicacion || "").localeCompare(String(b.Ubicacion || ""), undefined, { numeric: true });
+        });
 
-                    const only = (field) => arr.map(({ Nemo, Ubicacion, [field]: v }) => ({ Nemo, Ubicacion, [field]: v }));
+        const only = (field) => arr.map(({ Nemo, Ubicacion, [field]: v }) => ({ Nemo, Ubicacion, [field]: v }));
 
-                    const grandTotals = arr.reduce((acc, n) => ({
-                        totalTransf: add5(acc.totalTransf, n.totalTransf),
-                        totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
-                        totalTrans: add5(acc.totalTrans, n.totalTrans),
-                        totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
-                        totalNemo: add5(acc.totalNemo, n.totalNemo),
-                        ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
-                    }), needPremio
-                        ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
-                        : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
+        const grandTotals = arr.reduce((acc, n) => ({
+            totalTransf: add5(acc.totalTransf, n.totalTransf),
+            totalReactivo: add5(acc.totalReactivo, n.totalReactivo),
+            totalTrans: add5(acc.totalTrans, n.totalTrans),
+            totalConexiones: add5(acc.totalConexiones, n.totalConexiones),
+            totalNemo: add5(acc.totalNemo, n.totalNemo),
+            ...(needPremio ? { totalPremio: add5(acc.totalPremio || 0, n.totalPremio || 0) } : {})
+        }), needPremio
+            ? { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0, totalPremio: 0 }
+            : { totalTransf: 0, totalReactivo: 0, totalTrans: 0, totalConexiones: 0, totalNemo: 0 });
 
-                    return { summary: arr, only, grandTotals };
-                };
+        return { summary: arr, only, grandTotals };
+    };
 
-                // ===== publicar =====
-                if (isSoc300) {
-                    // ---- TIBA: Nemo + Ubicacion (con columna Ubicacion en salida)
-                    const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } =
-                        buildSummaryWithUbicacion(rowsTIBA, needPremio ? premioMapTIBA : undefined);
+    // ===== publicar =====
+    if (isSoc300) {
+        const { summary: sTIBA, only: onlyTIBA, grandTotals: gTIBA } =
+            buildSummaryWithUbicacion(rowsTIBA, needPremio ? premioMapTIBA : undefined);
 
-                    // ---- STDT: igual que siempre (por Nemo)
-                    const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } =
-                        buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
+        const { summary: sSTDT, only: onlySTDT, grandTotals: gSTDT } =
+            buildSummary(rowsSTDT, needPremio ? premioMapSTDT : undefined);
 
-                    // modelos separados
-                    publish(`${outModelBase}TIBA`, sTIBA);                 // ← incluye Ubicacion
-                    publish(`${outModelBase}TIBAGrandTotals`, [gTIBA]);
+        publish(`${outModelBase}TIBA`, sTIBA);
+        publish(`${outModelBase}TIBAGrandTotals`, [gTIBA]);
 
-                    publish(`${outModelBase}STDT`, sSTDT);
-                    publish(`${outModelBase}STDTGrandTotals`, [gSTDT]);
+        publish(`${outModelBase}STDT`, sSTDT);
+        publish(`${outModelBase}STDTGrandTotals`, [gSTDT]);
 
-                    // ⚠️ NO publicamos combinado (pedido: "no uses combinada")
-                    // publish(`${outModelBase}`, [].concat(sTIBA, sSTDT));
-                    // publish(`${outModelBase}GrandTotals`, { ... });
+        if (exposeBreakdowns) {
+            publish(`${outModelBase}TIBATransf`, onlyTIBA("totalTransf"));
+            publish(`${outModelBase}TIBAReactivo`, onlyTIBA("totalReactivo"));
+            publish(`${outModelBase}TIBATrans`, onlyTIBA("totalTrans"));
+            publish(`${outModelBase}TIBAConexiones`, onlyTIBA("totalConexiones"));
+            publish(`${outModelBase}TIBATotal`, onlyTIBA("totalNemo"));
 
-                    if (exposeBreakdowns) {
-                        // TIBA con Ubicacion
-                        publish(`${outModelBase}TIBATransf`, onlyTIBA("totalTransf"));
-                        publish(`${outModelBase}TIBAReactivo`, onlyTIBA("totalReactivo"));
-                        publish(`${outModelBase}TIBATrans`, onlyTIBA("totalTrans"));
-                        publish(`${outModelBase}TIBAConexiones`, onlyTIBA("totalConexiones"));
-                        publish(`${outModelBase}TIBATotal`, onlyTIBA("totalNemo"));
-                        // if (needPremio) publish(`${outModelBase}TIBAPremio`, onlyTIBA("totalPremio"));
+            publish(`${outModelBase}STDTTransf`, onlySTDT("totalTransf"));
+            publish(`${outModelBase}STDTReactivo`, onlySTDT("totalReactivo"));
+            publish(`${outModelBase}STDTTrans`, onlySTDT("totalTrans"));
+            publish(`${outModelBase}STDTConexiones`, onlySTDT("totalConexiones"));
+            publish(`${outModelBase}STDTTotal`, onlySTDT("totalNemo"));
+        }
 
-                        // STDT normal
-                        publish(`${outModelBase}STDTTransf`, onlySTDT("totalTransf"));
-                        publish(`${outModelBase}STDTReactivo`, onlySTDT("totalReactivo"));
-                        publish(`${outModelBase}STDTTrans`, onlySTDT("totalTrans"));
-                        publish(`${outModelBase}STDTConexiones`, onlySTDT("totalConexiones"));
-                        publish(`${outModelBase}STDTTotal`, onlySTDT("totalNemo"));
-                        // if (needPremio) publish(`${outModelBase}STDTPremio`, onlySTDT("totalPremio"));
-                    }
+        return { TIBA: sTIBA, STDT: sSTDT };
 
-                    return { TIBA: sTIBA, STDT: sSTDT };
-                } else {
-                    // Empresa distinta de 300: como siempre
-                    const { summary, only, grandTotals } = buildSummary(rowsAll, needPremio ? buildPremioMapFromIngresos(rowsAll) : undefined);
-                    publish(outModelBase, summary);
-                    publish(`${outModelBase}GrandTotals`, [grandTotals]);
+    } else {
+        // ===== empresa ≠ 300: Resumen por Nemo (como siempre) =====
+        const { summary, only, grandTotals } =
+            buildSummary(rowsAll, needPremio ? buildPremioMapFromIngresos(rowsAll) : undefined);
 
-                    if (exposeBreakdowns) {
-                        publish(`${outModelBase}Transf`, only("totalTransf"));
-                        publish(`${outModelBase}Reactivo`, only("totalReactivo"));
-                        publish(`${outModelBase}Trans`, only("totalTrans"));
-                        publish(`${outModelBase}Conexiones`, only("totalConexiones"));
-                        publish(`${outModelBase}Total`, only("totalNemo"));
-                        // if (needPremio) publish(`${outModelBase}Premio`, only("totalPremio"));
-                    }
+        publish(outModelBase, summary);
+        publish(`${outModelBase}GrandTotals`, [grandTotals]);
 
-                    return summary;
-                }
-            },
+        if (exposeBreakdowns) {
+            publish(`${outModelBase}Transf`, only("totalTransf"));
+            publish(`${outModelBase}Reactivo`, only("totalReactivo"));
+            publish(`${outModelBase}Trans`, only("totalTrans"));
+            publish(`${outModelBase}Conexiones`, only("totalConexiones"));
+            publish(`${outModelBase}Total`, only("totalNemo"));
+        }
+
+        // ===== NUEVO: EquiposEspeciales como INPUT directo del modelo de la vista =====
+        const rowsEE = getRows(inM_EE);                        
+                
+
+        // Totales de EquiposEspeciales (ValorMes + Premio)
+        const totalsEE = (rowsEE || []).reduce((a, r) => ({
+            ValorMesTotal: add5(a.ValorMesTotal || 0, toNumber(r?.ValorMes)),
+            PremioTotal:   add5(a.PremioTotal   || 0, toNumber(r?.Premio)),
+            get TotalGeneral(){ return parseFloat(((this.ValorMesTotal||0) + (this.PremioTotal||0)).toFixed(5)); }
+        }), { ValorMesTotal: 0, PremioTotal: 0 });
+
+        publish("EquiposEspecialesGrandTotals", [totalsEE]);
+
+        return summary;
+    }
+},
 
 
             rebuildAggModels: function () {
@@ -1822,12 +1886,8 @@ sap.ui.define([
                     return Array.from(byId.values());
                 };
 
-                // 2) Dónde buscar: toda la vista (incluye fragments agregados como dependents/contenedores)
+              
                 const root = this.getView();
-
-                // Si usás un container específico para insertar fragments, podés usarlo:
-                // const root = this.byId("fragmentContainer") || this.getView();
-
                 const tables = collectTables(root);
 
                 // 3) Aplicar filtros a cada binding (rows/items). Ignora las que no tienen binding listo.

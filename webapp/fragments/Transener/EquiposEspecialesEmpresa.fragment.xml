@@ -32,30 +32,30 @@
 				<t:template><Text text="{EquiposEspeciales>Autom}" /></t:template>
 			</t:Column>
 
-			<t:Column sortProperty="ValorMes" filterProperty="ValorMes">
+			<t:Column sortProperty="ValorMes" filterProperty="ValorMes" class="boldText">
 				<t:label><Label text="Remuneración Mensual" /></t:label>
 				<t:template>
-				<HBox alignItems="Center">
+			 <HBox alignItems="Center" justifyContent="End">
 				<Text text="$" class="sapUiTinyMarginEnd"/>
 						<Text text="{path:'EquiposEspeciales>ValorMes',formatter:'.formatCurrency'}" />
 				</HBox>
 				</t:template>
 			</t:Column>
 		
-				<t:Column sortProperty="Premio" filterProperty="Premio" width="150px">
+				<t:Column sortProperty="Premio" filterProperty="Premio" class="boldText">
 				<t:label>
 
 					<Label text="Premio" />
 				</t:label>
 				<t:template>
-					<HBox alignItems="Center">
+				 <HBox alignItems="Center" justifyContent="End">
 						<Text text="$" class="sapUiTinyMarginEnd"/>
 						<Text text="{path:'EquiposEspeciales>Premio',formatter:'.formatCurrency'}" />
 					</HBox>
 				</t:template>
 			</t:Column>
 			
-			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px" visible="false">
+			<t:Column sortProperty="Cuenta" filterProperty="Cuenta" visible="false">
 				<t:label>
 					<Label text="Cuenta Ing. Bruto" />
 				</t:label>
@@ -66,5 +66,60 @@
 			
 			</t:columns>
 		</t:Table>
+		<t:Table id="EquiposEspEmpresaTotals"
+                 rows="{EquiposEspecialesGrandTotals>/}"
+                 visibleRowCount="1"
+                 selectionMode="None"
+                 columnHeaderVisible="false"
+                >
+            <t:columns>
+			  <t:Column hAlign="End" width="190px"> 
+                  
+                    <t:template>
+                        <HBox alignItems="Center" justifyContent="End" >
+                            <Text text="" class="sapUiTinyMarginEnd"/>
+                         
+                        </HBox>
+                    </t:template>
+                </t:Column>
+				  <t:Column hAlign="End" width="190px">
+                    <t:label><Label text="Total Remuneración Mensual" /></t:label>
+                    <t:template>
+                        <HBox alignItems="Center" justifyContent="End">
+                            <Text text="" class="sapUiTinyMarginEnd"/>
+                       
+                        </HBox>
+                    </t:template>
+                </t:Column>
+				  <t:Column hAlign="End" width="190px">
+                    <t:template>
+                        <HBox alignItems="Center" justifyContent="End">
+                            <Text text=""/>
+                        </HBox>
+                    </t:template>
+                </t:Column>
+                <t:Column hAlign="End" width="190px">
+                    <t:label><Label text="Total Remuneración Mensual" /></t:label>
+                    <t:template>
+                        <HBox alignItems="Center" justifyContent="End">
+                            <Text text="$" class="sapUiTinyMarginEnd"/>
+                            <Text text="{path:'EquiposEspecialesGrandTotals>ValorMesTotal', formatter:'.formatCurrency'}" class="boldText" />
+                        </HBox>
+                    </t:template>
+                </t:Column>
+
+                <t:Column hAlign="End" width="190px">
+                    <t:label><Label text="Total Premio" /></t:label>
+                    <t:template>
+                        <HBox alignItems="Center" justifyContent="End">
+                            <Text text="$" class="sapUiTinyMarginEnd"/>
+                            <Text text="{path:'EquiposEspecialesGrandTotals>PremioTotal', formatter:'.formatCurrency'}" class="boldText" />
+                        </HBox>
+                    </t:template>
+                </t:Column>
+
+            </t:columns>
+        </t:Table>
+		
 
 </core:FragmentDefinition>

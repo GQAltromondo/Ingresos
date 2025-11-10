@@ -21,7 +21,8 @@ sap.ui.define([
             { label: "NEMO", property: "Nemo", type: "string" },
             { label: "Tipo de Equipo", property: "Codif", type: "string" },
             { label: "Descripción Equipo", property: "Autom", type: "string" },
-            { label: "Remuneración Mensual", property: "ValorMes", type: "number" }
+            { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
+             { label: "Premio", property: "Premio", type: "number" },
         ],
         EquiposEspecialesAdic: [
             { label: "NEMO", property: "Nemo", type: "string" },
