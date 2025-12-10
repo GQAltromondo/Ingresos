@@ -87,7 +87,7 @@
 						<t:template>
 							<HBox alignItems="Center">
 							<Text text="$" class="sapUiTinyMarginEnd"/>
-							<Text  text="{path:'ResumenIngNeto>Supervision',formatter:'.formatCurrency'}" />
+							<Text  text="{path:'ResumenIngNeto>totalSupervision',formatter:'.formatCurrency'}" />
 							</HBox>
 							</t:template>
 				</t:Column>
@@ -172,6 +172,17 @@
 						<HBox alignItems="Center">
 							<Text text="$" class="sapUiTinyMarginEnd"/>
 							<Text text="{path:'ResumenIngNetoGrandTotals>totalPremio',formatter:'.formatCurrency'}" class="boldText"/>
+						</HBox>
+					</t:template>
+				</t:Column>
+					<t:Column width="150px">
+					<t:label>
+						<Label text="Premio" textAlign="Center" />
+					</t:label>
+					<t:template>
+						<HBox alignItems="Center">
+							<Text text="$" class="sapUiTinyMarginEnd"/>
+							<Text text="{path:'ResumenIngNetoGrandTotals>totalSupervision',formatter:'.formatCurrency'}" class="boldText"/>
 						</HBox>
 					</t:template>
 				</t:Column>

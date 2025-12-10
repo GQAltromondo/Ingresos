@@ -5,23 +5,23 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-	 <IconTabBar >
+	 <IconTabBar id="idIconTabBarTR" select="onIconTabSelect" >
             <items>
-                <IconTabFilter text="Estimacion">
+                <IconTabFilter key="estimacion" text="Estimacion">
                     <VBox >
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.IngresosEquipos" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.EquiposEspeciales" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.RemuneracionAdicEsp" type="XML"/>
                     </VBox>
                 </IconTabFilter>
-                <IconTabFilter text="DTE vs. Estim.">
+                <IconTabFilter  key="dte" text="DTE vs. Estim.">
                     <VBox >
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaIngEquipos" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaEquiposEsp" type="XML" class="sapUiSmallMarginBottom"/>
                         <core:Fragment fragmentName="transener.ingresos.fragments.Transener.DifCammesaRemuneracionAdicEsp" type="XML"/>
                     </VBox>
                 </IconTabFilter>
-                <IconTabFilter text="Resumen">
+                <IconTabFilter key="resumen" text="Resumen">
                     <VBox >
                       <ScrollContainer
     horizontal="true"

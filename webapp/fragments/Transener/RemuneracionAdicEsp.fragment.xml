@@ -5,7 +5,7 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-	<t:Table id="RemuAdicEsp" rows="{spModel>/}" visibleRowCount="1" selectionMode="None" width="60%">
+	<t:Table id="RemuAdicEsp" rows="{spModel>/}" visibleRowCount="3" selectionMode="None" width="60%">
 		<t:extension>
 			<Bar design="Header">
 				<contentLeft>
@@ -86,6 +86,10 @@
 				<t:template>
 					<Input value="{spModel>Observacion}"  editable="{viewModel>/editable}"/>
 				</t:template>
+			</t:Column>
+					<t:Column sortProperty="Premia" filterProperty="Premia">
+				<t:label><Label text="Premia" /></t:label>
+				<t:template><CheckBox selected="{spModel>CalculoPremio}" select="calcularPremios" editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 		</t:columns>
 	</t:Table>

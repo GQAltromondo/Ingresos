@@ -185,6 +185,7 @@
 					<Input value="{IngresosEquipos>Observaciones}" editable="{viewModel>/editable}" />
 				</t:template>
 			</t:Column>
+			
 			<!-- <t:Column sortProperty="Cuenta" filterProperty="Cuenta" width="150px">
 				<t:label>
 					<Label text="Cuenta Ing. Bruto" />

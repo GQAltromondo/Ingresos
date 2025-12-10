@@ -13,25 +13,28 @@ sap.ui.define([
             { label: "NEMO", property: "Nemo", type: "string" },
             { label: "Tipo de Equipo", property: "Codif", type: "string" },
             { label: "Descripción Equipo", property: "Autom", type: "string" },
-            { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
-            { label: "Premios", property: "Premio", type: "number" },
+            { label: "Remuneración Mensual", property: "ValorMes", type: "string" },
+            { label: "Premios", property: "Premio", type: "string" },
             { label: "Observaciones", property: "Observaciones", type: "string" }
         ],
+
         ResumenEquiposEspeciales: [
             { label: "NEMO", property: "Nemo", type: "string" },
             { label: "Tipo de Equipo", property: "Codif", type: "string" },
             { label: "Descripción Equipo", property: "Autom", type: "string" },
-            { label: "Remuneración Mensual", property: "ValorMes", type: "number" },
-             { label: "Premio", property: "Premio", type: "number" },
+            { label: "Remuneración Mensual", property: "ValorMes", type: "string", align: "end" },
+            { label: "Premio", property: "Premio", type: "string" },
         ],
+
         EquiposEspecialesAdic: [
             { label: "NEMO", property: "Nemo", type: "string" },
             { label: "Tipo de Equipo", property: "TipoEquipo", type: "string" },
             { label: "Descripción Equipo", property: "DescEquipo", type: "string" },
-            { label: "Remuneración Mensual", property: "RemuMensual", type: "number" },
-            { label: "Premios", property: "Premio", type: "number" },
+            { label: "Remuneración Mensual", property: "RemuMensual", type: "string" },
+            { label: "Premios", property: "Premio", type: "string" },
             { label: "Observaciones", property: "Observacion", type: "string" }
         ],
+
         IngresosEquipos: [
             { label: "NEMO", property: "Nemo", type: "string" },
             { label: "Tipo de Equipo", property: "Tipoequipo", type: "string" },
@@ -43,62 +46,70 @@ sap.ui.define([
             { label: "Magnitud", property: "Magnitud", type: "string" },
             { label: "Tensión", property: "Tension", type: "string" },
             { label: "Región", property: "Region", type: "string" },
-            { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "number" },
-            { label: "Tiempo de Disp.", property: "TiempoDisp", type: "number" },
-            { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "number" },
-            { label: "Remuneración Bruta", property: "RemBruta", type: "number" },
-            { label: "Remuneración Neta", property: "RemNeta", type: "number" },
-            { label: "Pérdida de Remuneración", property: "Perdida", type: "number" },
-            { label: "Premio", property: "Premio", type: "number" },
-            { label: "Cebe", property: "Cebe", type: "number" },
-            { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "number" },
-            { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "number" },
-            { label: "Cuenta Premio", property: "CtaPremio", type: "number" },
+
+            { label: "Valor Cuadro Tarifario", property: "ValorCf", type: "string" },
+            { label: "Tiempo de Disp.", property: "TiempoDisp", type: "string" },
+            { label: "Tiempo de Indis.", property: "TiempoIndisp", type: "string" },
+            { label: "Remuneración Bruta", property: "RemBruta", type: "string" },
+            { label: "Remuneración Neta", property: "RemNeta", type: "string" },
+            { label: "Pérdida de Remuneración", property: "Perdida", type: "string" },
+            { label: "Premio", property: "Premio", type: "string" },
+            { label: "Cebe", property: "Cebe", type: "string" },
+            { label: "Cuenta Ing. Bruto", property: "CtaIngBruto", type: "string" },
+            { label: "Cuenta Perd. Remu.", property: "CtaPerdRem", type: "string" },
+            { label: "Cuenta Premio", property: "CtaPremio", type: "string" },
             { label: "Observaciones", property: "Observaciones", type: "string" }
         ],
+
         ResumenSTDT: [
             { label: "NEMO", property: "Nemo", type: "string" },
-            { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-            { label: "Transformacion", property: "totalTransf", type: "number" },
-            { label: "Conexion", property: "totalConexiones", type: "number" },
-            { label: "Reactivo", property: "totalReactivo", type: "number" },
-            { label: "Total", property: "totalNemo", type: "number" }
+            { label: "Capacidad de Transporte", property: "totalTrans", type: "string" },
+            { label: "Transformacion", property: "totalTransf", type: "string" },
+            { label: "Conexion", property: "totalConexiones", type: "string" },
+            { label: "Reactivo", property: "totalReactivo", type: "string" },
+            { label: "Total", property: "totalNemo", type: "string" }
         ],
+
         ResumenSTDTNeto: [
             { label: "NEMO", property: "Nemo", type: "string" },
-            { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-            { label: "Transformacion", property: "totalTransf", type: "number" },
-            { label: "Conexion", property: "totalConexiones", type: "number" },
-            { label: "Reactivo", property: "totalReactivo", type: "number" },
-            { label: "Total", property: "totalNemo", type: "number" },
-            { label: "Premio", property: "totalPremio", type: "number" }
+            { label: "Capacidad de Transporte", property: "totalTrans", type: "string" },
+            { label: "Transformacion", property: "totalTransf", type: "string" },
+            { label: "Conexion", property: "totalConexiones", type: "string" },
+            { label: "Reactivo", property: "totalReactivo", type: "string" },
+            { label: "Total", property: "totalNemo", type: "string" },
+            { label: "Premio", property: "totalPremio", type: "string" },
+            { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
         ],
-           ResumenTIBA: [
+
+        ResumenTIBA: [
             { label: "NEMO", property: "Nemo", type: "string" },
-             { label: "Estacion Transformadora", property: "Ubicacion", type: "string" },
-            { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-            { label: "Transformacion", property: "totalTransf", type: "number" },
-            { label: "Conexion", property: "totalConexiones", type: "number" },
-            { label: "Reactivo", property: "totalReactivo", type: "number" },
-            { label: "Total", property: "totalNemo", type: "number" }
+            { label: "Estacion Transformadora", property: "Ubicacion", type: "string" },
+            { label: "Capacidad de Transporte", property: "totalTrans", type: "string" },
+            { label: "Transformacion", property: "totalTransf", type: "string" },
+            { label: "Conexion", property: "totalConexiones", type: "string" },
+            { label: "Reactivo", property: "totalReactivo", type: "string" },
+            { label: "Total", property: "totalNemo", type: "string" }
         ],
-            ResumenTIBANeto: [
+
+        ResumenTIBANeto: [
             { label: "NEMO", property: "Nemo", type: "string" },
-             { label: "Estacion Transformadora", property: "Ubicacion", type: "string" },
-            { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-            { label: "Transformacion", property: "totalTransf", type: "number" },
-            { label: "Conexion", property: "totalConexiones", type: "number" },
-            { label: "Reactivo", property: "totalReactivo", type: "number" },
-            { label: "Total", property: "totalNemo", type: "number" },
-             { label: "Premio", property: "totalPremio", type: "number" }
+            { label: "Estacion Transformadora", property: "Ubicacion", type: "string" },
+            { label: "Capacidad de Transporte", property: "totalTrans", type: "string" },
+            { label: "Transformacion", property: "totalTransf", type: "string" },
+            { label: "Conexion", property: "totalConexiones", type: "string" },
+            { label: "Reactivo", property: "totalReactivo", type: "string" },
+            { label: "Total", property: "totalNemo", type: "string" },
+            { label: "Premio", property: "totalPremio", type: "string" },
+            { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
         ],
+
         Totals: [
             { label: "Total", property: "Nemo", type: "string" },
-            { label: "Capacidad de Transporte", property: "totalTrans", type: "number" },
-            { label: "Transformacion", property: "totalTransf", type: "number" },
-            { label: "Conexion", property: "totalConexiones", type: "number" },
-            { label: "Reactivo", property: "totalReactivo", type: "number" },
-            { label: "Total", property: "totalNemo", type: "number" }
+            { label: "Capacidad de Transporte", property: "totalTrans", type: "string" },
+            { label: "Transformacion", property: "totalTransf", type: "string" },
+            { label: "Conexion", property: "totalConexiones", type: "string" },
+            { label: "Reactivo", property: "totalReactivo", type: "string" },
+            { label: "Total", property: "totalNemo", type: "string" }
         ]
     };
 
@@ -108,13 +119,66 @@ sap.ui.define([
         return m?.getProperty("/") || [];
     };
 
-    const _ensureData = (a) => {
-        if (!Array.isArray(a) || a.length === 0) {
+
+    const _ensureData = (aIn) => {
+        if (!Array.isArray(aIn) || aIn.length === 0) {
             MessageToast.show("No hay datos para exportar.");
             return null;
         }
-        return a;
+
+        const numericCandidates = [
+            "ValorMes", "Premio", "Valor", "Importe", "Total",
+            "RemuMensual", "RemBruta", "RemNeta", "ValorCf", "Perdida", "ValorMes",
+            // campos de resúmenes / totales
+            "totalTrans", "totalTransf", "totalConexiones",
+            "totalReactivo", "totalNemo", "totalPremio", "totalSupervision"
+        ];
+
+        // 👉 Copia superficial de cada registro (NO tocamos el modelo original)
+        const a = aIn.map(obj => ({ ...obj }));
+
+        for (const r of a) {
+            for (const key in r) {
+
+                if (!numericCandidates.includes(key)) continue;
+
+                let raw = r[key];
+                if (!raw && raw !== 0) continue;
+
+                let s = String(raw).trim();
+
+                // 1️⃣ Separar parte entera y decimal del valor original
+                let intPart = s;
+                let decPart = "";
+
+                if (s.includes(".")) {
+                    const parts = s.split(".");
+                    intPart = parts[0].replace(/\./g, ""); // limpiar puntos viejos
+                    decPart = parts[1] || "";
+                }
+
+                // 2️⃣ FORZAR EXACTAMENTE 2 DECIMALES
+                if (decPart.length === 0) {
+                    decPart = "00";
+                } else if (decPart.length === 1) {
+                    decPart = decPart + "0";
+                } else if (decPart.length > 2) {
+                    decPart = decPart.substring(0, 2); // cortar a 2
+                }
+
+                // 3️⃣ Formatear miles SOLO en la parte entera
+                intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+                // 4️⃣ Reconstruir valor final
+                let formatted = `${intPart},${decPart}`;
+
+                r[key] = formatted;
+            }
+        }
+
+        return a; // devolvemos la copia formateada, el modelo queda intacto
     };
+
 
     const _preTensionAndCuenta = (arr) =>
         arr.map((item) => ({
@@ -223,182 +287,210 @@ sap.ui.define([
             if (!a) return;
             _buildSpreadsheet(C.ResumenSTDTNeto, a, "ResumenIngNeto.xlsx");
         },
-       exportarTodoTR: function (oView, opts = { computeTotalsWhenMissing: true }) {
-    // === helpers locales (requieren _getData y _ensureData existentes en este helper) ===
-    const getRequired = (name) => _ensureData(_getData(oView, name));
-    const getOptional = (name) => {
-        const a = _getData(oView, name);
-        return Array.isArray(a) ? a : [];
-    };
 
-    if (!window.XLSX) {
-        sap.m.MessageToast.show("No se encontró XLSX. Asegurate de cargar xlsx.js.");
-        return;
-    }
+        exportarTodoTR: function (oView, opts = { computeTotalsWhenMissing: true }) {
+            // === helpers locales (requieren _getData y _ensureData existentes en este helper) ===
+            const getRequired = (name) => _ensureData(_getData(oView, name));
 
-    // Columnas de resúmenes (mismas que venís usando)
-    const headersResumen = C.ResumenSTDT.map(c => c.label);
-    const propsResumen = C.ResumenSTDT.map(c => c.property);
-    const headersResumenNeto = C.ResumenSTDTNeto.map(c => c.label);
-    const propsResumenNeto = C.ResumenSTDTNeto.map(c => c.property);
+            const getOptional = (name) => {
+                const a = _getData(oView, name);
+                return Array.isArray(a) ? a : [];
+            };
 
-    const mapRow = (row, headers, props) => {
-        const o = {};
-        props.forEach((p, i) => { o[headers[i]] = row[p]; });
-        return o;
-    };
+            // Igual que getOptional, pero pasando por _ensureData para formatear miles/decimales
+            const getOptionalFormatted = (name) => {
+                const a = _getData(oView, name);
+                if (!Array.isArray(a) || a.length === 0) return [];
+                const formatted = _ensureData(a);
+                return Array.isArray(formatted) ? formatted : [];
+            };
 
-    const computeTotals = (data, headers, props) => {
-        if (!opts.computeTotalsWhenMissing || !Array.isArray(data) || data.length === 0) return null;
-        const total = {};
-        headers.forEach((h, i) => {
-            if (i === 0) { total[h] = "Total"; return; }
-            const p = props[i];
-            let acc = 0;
-            for (const r of data) {
-                const v = r[p];
-                const n = (typeof v === "number") ? v : Number(String(v).replace(/\./g, "").replace(",", "."));
-                if (Number.isFinite(n)) acc += n;
+            if (!window.XLSX) {
+                sap.m.MessageToast.show("No se encontró XLSX. Asegurate de cargar xlsx.js.");
+                return;
             }
-            total[h] = acc;
-        });
-        return total;
-    };
 
-    const appendSectionWithTotals = (ws, title, headers, props, data, grandTotals, startRow) => {
-        if (!Array.isArray(data) || data.length === 0) return startRow;
-        // Título
-        XLSX.utils.sheet_add_aoa(ws, [[title]], { origin: { r: startRow, c: 0 } });
-        // Headers
-        XLSX.utils.sheet_add_aoa(ws, [headers], { origin: { r: startRow + 1, c: 0 } });
-        // Datos
-        const mapped = data.map(r => mapRow(r, headers, props));
-        XLSX.utils.sheet_add_json(ws, mapped, {
-            header: headers,
-            skipHeader: true,
-            origin: { r: startRow + 2, c: 0 }
-        });
-        // Dos filas en blanco
-        const next = startRow + 2 + mapped.length + 2;
+            // Columnas de resúmenes (mismas que venís usando)
+            const headersResumen = C.ResumenSTDT.map(c => c.label);
+            const propsResumen = C.ResumenSTDT.map(c => c.property);
+            const headersResumenNeto = C.ResumenSTDTNeto.map(c => c.label);
+            const propsResumenNeto = C.ResumenSTDTNeto.map(c => c.property);
 
-        // Total
-        if (Array.isArray(grandTotals) && grandTotals.length > 0) {
-            const gtObj = grandTotals[0] || {};
-            const arr = headers.map((_, idx) => (idx === 0 ? "Total" : gtObj[props[idx]]));
-            XLSX.utils.sheet_add_aoa(ws, [arr], { origin: { r: next, c: 0 } });
-        } else {
-            const computed = computeTotals(data, headers, props);
-            if (computed) {
-                XLSX.utils.sheet_add_json(ws, [computed], { header: headers, skipHeader: true, origin: { r: next, c: 0 } });
-            } else {
-                XLSX.utils.sheet_add_aoa(ws, [["Total"]], { origin: { r: next, c: 0 } });
+            const mapRow = (row, headers, props) => {
+                const o = {};
+                props.forEach((p, i) => { o[headers[i]] = row[p]; });
+                return o;
+            };
+
+            const computeTotals = (data, headers, props) => {
+                if (!opts.computeTotalsWhenMissing || !Array.isArray(data) || data.length === 0) return null;
+                const total = {};
+                headers.forEach((h, i) => {
+                    if (i === 0) { total[h] = "Total"; return; }
+                    const p = props[i];
+                    let acc = 0;
+                    for (const r of data) {
+                        const v = r[p];
+                        const n = (typeof v === "number") ? v : Number(String(v).replace(/\./g, "").replace(",", "."));
+                        if (Number.isFinite(n)) acc += n;
+                    }
+                    total[h] = acc;
+                });
+                return total;
+            };
+
+            const appendSectionWithTotals = (ws, title, headers, props, data, grandTotals, startRow) => {
+                if (!Array.isArray(data) || data.length === 0) return startRow;
+                // Título
+                XLSX.utils.sheet_add_aoa(ws, [[title]], { origin: { r: startRow, c: 0 } });
+                // Headers
+                XLSX.utils.sheet_add_aoa(ws, [headers], { origin: { r: startRow + 1, c: 0 } });
+                // Datos
+                const mapped = data.map(r => mapRow(r, headers, props));
+                XLSX.utils.sheet_add_json(ws, mapped, {
+                    header: headers,
+                    skipHeader: true,
+                    origin: { r: startRow + 2, c: 0 }
+                });
+                // Dos filas en blanco
+                const next = startRow + 2 + mapped.length + 2;
+
+                // Total
+                if (Array.isArray(grandTotals) && grandTotals.length > 0) {
+                    const gtObj = grandTotals[0] || {};
+                    const arr = headers.map((_, idx) => (idx === 0 ? "Total" : gtObj[props[idx]]));
+                    XLSX.utils.sheet_add_aoa(ws, [arr], { origin: { r: next, c: 0 } });
+                } else {
+                    const computed = computeTotals(data, headers, props);
+                    if (computed) {
+                        XLSX.utils.sheet_add_json(ws, [computed], { header: headers, skipHeader: true, origin: { r: next, c: 0 } });
+                    } else {
+                        XLSX.utils.sheet_add_aoa(ws, [["Total"]], { origin: { r: next, c: 0 } });
+                    }
+                }
+                return next + 2; // próxima fila libre
+            };
+
+            // === helper para “bloques simples” por columnas arbitrarias (sin totales) ===
+            const appendSimpleSectionByColumns = (ws, title, columnsDef, data, startRow) => {
+                if (!Array.isArray(data) || data.length === 0) return startRow;
+                const headers = columnsDef.map(c => c.label);
+                const props = columnsDef.map(c => c.property);
+
+                // Título
+                XLSX.utils.sheet_add_aoa(ws, [[title]], { origin: { r: startRow, c: 0 } });
+                // Headers
+                XLSX.utils.sheet_add_aoa(ws, [headers], { origin: { r: startRow + 1, c: 0 } });
+
+                // Datos
+                const mapped = data.map(row => {
+                    const o = {};
+                    props.forEach((p, i) => { o[headers[i]] = row[p]; });
+                    return o;
+                });
+
+                XLSX.utils.sheet_add_json(ws, mapped, {
+                    header: headers,
+                    skipHeader: true,
+                    origin: { r: startRow + 2, c: 0 }
+                });
+
+                return startRow + 2 + mapped.length + 2; // deja 2 filas en blanco
+            };
+
+            // === datasets requeridos ===
+            const rIng = getRequired("ResumenIng");
+            const rPerdida = getRequired("ResumenPerdida");
+            const rNeto = getRequired("ResumenIngNeto");
+            if (!rIng || !rPerdida || !rNeto) return;
+
+            // === grand totals opcionales (formateados también) ===
+            const rIngGT = getOptionalFormatted("ResumenIngGrandTotals");
+            const rPerdidaGT = getOptionalFormatted("ResumenPerdidaGrandTotals");
+            const rNetoGT = getOptionalFormatted("ResumenIngNetoGrandTotals");
+
+            // === datasets Equipos Especiales (formateados) ===
+            const equiposEsp = getOptionalFormatted("EquiposEspeciales"); // mismo que usás en onExportEquiposEspeciales
+            const equiposAdic = getOptionalFormatted("spModel");           // mismo que usás en onExportEquiposEspecialesAdic
+
+            // === workbook ===
+            const wb = XLSX.utils.book_new();
+
+            // Hoja 1: Resumen Ingresos Brutos
+            const wsBruto = XLSX.utils.aoa_to_sheet([[]]);
+            appendSectionWithTotals(wsBruto, "Resumen Ingresos Brutos", headersResumen, propsResumen, rIng, rIngGT, 0);
+            wsBruto["!cols"] = headersResumen.map(h => ({ wch: Math.max(12, String(h).length) }));
+            XLSX.utils.book_append_sheet(wb, wsBruto, "Ing Brutos");
+
+            // Hoja 2: Resumen Pérdida de Remuneración
+            const wsPerdida = XLSX.utils.aoa_to_sheet([[]]);
+            appendSectionWithTotals(wsPerdida, "Resumen Pérdida de Remuneración", headersResumen, propsResumen, rPerdida, rPerdidaGT, 0);
+            wsPerdida["!cols"] = wsBruto["!cols"];
+            XLSX.utils.book_append_sheet(wb, wsPerdida, "Pérdida");
+
+            // Hoja 3: Resumen Ingresos Netos
+            const wsNeto = XLSX.utils.aoa_to_sheet([[]]);
+            appendSectionWithTotals(wsNeto, "Resumen Ingresos Netos", headersResumenNeto, propsResumenNeto, rNeto, rNetoGT, 0);
+            wsNeto["!cols"] = wsBruto["!cols"];
+            XLSX.utils.book_append_sheet(wb, wsNeto, "Ing Netos");
+
+            // Hoja 4: Equipos Especiales (dos bloques)
+            const wsEE = XLSX.utils.aoa_to_sheet([[]]);
+            let r = 0;
+
+            // Bloque 1: EquiposEspeciales (usa C.EquiposEspeciales, ya formateado)
+            r = appendSimpleSectionByColumns(wsEE, "Equipos Especiales", C.EquiposEspeciales, equiposEsp, r);
+
+            // Ajuste de ancho de columnas según el primer bloque (si hubo datos)
+            if (Array.isArray(equiposEsp) && equiposEsp.length > 0) {
+                const colsEE = C.EquiposEspeciales.map(c => ({ wch: Math.max(12, String(c.label).length) }));
+                wsEE["!cols"] = colsEE;
             }
-        }
-        return next + 2; // próxima fila libre
-    };
 
-    // === NUEVO: helper para “bloques simples” por columnas arbitrarias (sin totales) ===
-    const appendSimpleSectionByColumns = (ws, title, columnsDef, data, startRow) => {
-        if (!Array.isArray(data) || data.length === 0) return startRow;
-        const headers = columnsDef.map(c => c.label);
-        const props   = columnsDef.map(c => c.property);
+            // Bloque 2: EquiposEspecialesAdic (usa C.EquiposEspecialesAdic, ya formateado)
+            r = appendSimpleSectionByColumns(wsEE, "Equipos Especiales (Adicionales)", C.EquiposEspecialesAdic, equiposAdic, r);
 
-        // Título
-        XLSX.utils.sheet_add_aoa(ws, [[title]], { origin: { r: startRow, c: 0 } });
-        // Headers
-        XLSX.utils.sheet_add_aoa(ws, [headers], { origin: { r: startRow + 1, c: 0 } });
+            // Si no hubo primer bloque pero sí el segundo, definimos ancho por el segundo
+            if ((!equiposEsp || equiposEsp.length === 0) && Array.isArray(equiposAdic) && equiposAdic.length > 0) {
+                const colsAdic = C.EquiposEspecialesAdic.map(c => ({ wch: Math.max(12, String(c.label).length) }));
+                wsEE["!cols"] = colsAdic;
+            }
 
-        // Datos
-        const mapped = data.map(row => {
-            const o = {};
-            props.forEach((p, i) => { o[headers[i]] = row[p]; });
-            return o;
-        });
+            // Solo añadimos la hoja si al menos uno de los dos bloques tiene datos
+            if ((equiposEsp && equiposEsp.length) || (equiposAdic && equiposAdic.length)) {
+                XLSX.utils.book_append_sheet(wb, wsEE, "Equipos Especiales");
+            }
 
-        XLSX.utils.sheet_add_json(ws, mapped, {
-            header: headers,
-            skipHeader: true,
-            origin: { r: startRow + 2, c: 0 }
-        });
+            XLSX.writeFile(wb, "Resumen Transener.xlsx");
+        },
 
-        return startRow + 2 + mapped.length + 2; // deja 2 filas en blanco
-    };
-
-    // === datasets requeridos ===
-    const rIng = getRequired("ResumenIng");
-    const rPerdida = getRequired("ResumenPerdida");
-    const rNeto = getRequired("ResumenIngNeto");
-    if (!rIng || !rPerdida || !rNeto) return;
-
-    // === grand totals opcionales ===
-    const rIngGT = getOptional("ResumenIngGrandTotals");
-    const rPerdidaGT = getOptional("ResumenPerdidaGrandTotals");
-    const rNetoGT = getOptional("ResumenIngNetoGrandTotals");
-
-    // === NUEVO: datasets Equipos Especiales ===
-    const equiposEsp   = getOptional("EquiposEspeciales"); // mismo que usás en onExportEquiposEspeciales
-    const equiposAdic  = getOptional("spModel");            // mismo que usás en onExportEquiposEspecialesAdic
-
-    // === workbook ===
-    const wb = XLSX.utils.book_new();
-
-    // Hoja 1: Resumen Ingresos Brutos
-    const wsBruto = XLSX.utils.aoa_to_sheet([[]]);
-    appendSectionWithTotals(wsBruto, "Resumen Ingresos Brutos", headersResumen, propsResumen, rIng, rIngGT, 0);
-    wsBruto["!cols"] = headersResumen.map(h => ({ wch: Math.max(12, String(h).length) }));
-    XLSX.utils.book_append_sheet(wb, wsBruto, "Ing Brutos");
-
-    // Hoja 2: Resumen Pérdida de Remuneración
-    const wsPerdida = XLSX.utils.aoa_to_sheet([[]]);
-    appendSectionWithTotals(wsPerdida, "Resumen Pérdida de Remuneración", headersResumen, propsResumen, rPerdida, rPerdidaGT, 0);
-    wsPerdida["!cols"] = wsBruto["!cols"];
-    XLSX.utils.book_append_sheet(wb, wsPerdida, "Pérdida");
-
-    // Hoja 3: Resumen Ingresos Netos
-    const wsNeto = XLSX.utils.aoa_to_sheet([[]]);
-    appendSectionWithTotals(wsNeto, "Resumen Ingresos Netos", headersResumenNeto, propsResumenNeto, rNeto, rNetoGT, 0);
-    wsNeto["!cols"] = wsBruto["!cols"];
-    XLSX.utils.book_append_sheet(wb, wsNeto, "Ing Netos");
-
-    // === NUEVO — Hoja 4: Equipos Especiales (dos bloques) ===
-    const wsEE = XLSX.utils.aoa_to_sheet([[]]);
-    let r = 0;
-
-    // Bloque 1: EquiposEspeciales (usa C.EquiposEspeciales)
-    r = appendSimpleSectionByColumns(wsEE, "Equipos Especiales", C.EquiposEspeciales, equiposEsp, r);
-
-    // Ajuste de ancho de columnas según el primer bloque (si hubo datos)
-    if (Array.isArray(equiposEsp) && equiposEsp.length > 0) {
-        const colsEE = C.EquiposEspeciales.map(c => ({ wch: Math.max(12, String(c.label).length) }));
-        wsEE["!cols"] = colsEE;
-    }
-
-    // Bloque 2: EquiposEspecialesAdic (usa C.EquiposEspecialesAdic)
-    r = appendSimpleSectionByColumns(wsEE, "Equipos Especiales (Adicionales)", C.EquiposEspecialesAdic, equiposAdic, r);
-
-    // Si no hubo primer bloque pero sí el segundo, definimos ancho por el segundo
-    if ((!equiposEsp || equiposEsp.length === 0) && Array.isArray(equiposAdic) && equiposAdic.length > 0) {
-        const colsAdic = C.EquiposEspecialesAdic.map(c => ({ wch: Math.max(12, String(c.label).length) }));
-        wsEE["!cols"] = colsAdic;
-    }
-
-    // Solo añadimos la hoja si al menos uno de los dos bloques tiene datos
-    if ((equiposEsp && equiposEsp.length) || (equiposAdic && equiposAdic.length)) {
-        XLSX.utils.book_append_sheet(wb, wsEE, "Equipos Especiales");
-    }
-
-    XLSX.writeFile(wb, "Resumen Transener.xlsx");
-},
 
 
 
 
         exportarTodoTB: function (oView, opts = { computeTotalsWhenMissing: true }) {
             // ===== Helpers base (espera _getData y _ensureData definidos en este helper) =====
-            const getRequired = (name) => _ensureData(_getData(oView, name));   // aborta más abajo si alguno falta
+            // Siempre devuelve un array (posiblemente vacío), ya formateado con _ensureData
+            const getRequired = (name) => {
+                const a = _getData(oView, name);
+                if (!Array.isArray(a) || a.length === 0) {
+                    return [];
+                }
+                const formatted = _ensureData(a);
+                return Array.isArray(formatted) ? formatted : [];
+            };
+
             const getOptional = (name) => {
                 const a = _getData(oView, name);
                 return Array.isArray(a) ? a : [];
+            };
+
+            // Igual que getOptional pero aplicando _ensureData (para GrandTotals)
+            const getOptionalFormatted = (name) => {
+                const a = _getData(oView, name);
+                if (!Array.isArray(a) || a.length === 0) return [];
+                const formatted = _ensureData(a);
+                return Array.isArray(formatted) ? formatted : [];
             };
 
             if (!window.XLSX) {
@@ -410,14 +502,13 @@ sap.ui.define([
             const headersResumen = C.ResumenSTDT.map(c => c.label);
             const propsResumen = C.ResumenSTDT.map(c => c.property);
 
-               const headersResumenNeto = C.ResumenSTDTNeto.map(c => c.label);
+            const headersResumenNeto = C.ResumenSTDTNeto.map(c => c.label);
             const propsResumenNeto = C.ResumenSTDTNeto.map(c => c.property);
 
-              const headersTIBAResumen = C.ResumenTIBA.map(c => c.label);
+            const headersTIBAResumen = C.ResumenTIBA.map(c => c.label);
             const propsTIBAResumen = C.ResumenTIBA.map(c => c.property);
 
-            
-               const headersTIBAResumenNeto = C.ResumenTIBANeto.map(c => c.label);
+            const headersTIBAResumenNeto = C.ResumenTIBANeto.map(c => c.label);
             const propsTIBAResumenNeto = C.ResumenTIBANeto.map(c => c.property);
 
             // Convierte un objeto de datos a una fila (obj) alineada a headers/props
@@ -437,7 +528,9 @@ sap.ui.define([
                     let acc = 0;
                     for (const r of data) {
                         const v = r[p];
-                        const n = (typeof v === "number") ? v : Number(String(v).replace(/\./g, "").replace(",", "."));
+                        const n = (typeof v === "number")
+                            ? v
+                            : Number(String(v).replace(/\./g, "").replace(",", "."));
                         if (Number.isFinite(n)) acc += n;
                     }
                     total[h] = acc;
@@ -467,9 +560,6 @@ sap.ui.define([
                 let next = startRow + 2 + mapped.length + 2;
 
                 // 5) Fila "Total"
-                //    - Si hay GT, usa el primero.
-                //    - Si no hay, opcionalmente calcula sumas por columnas numéricas.
-                let gtRow = null;
                 if (Array.isArray(grandTotals) && grandTotals.length > 0) {
                     const gtObj = grandTotals[0] || {};
                     // Aseguramos "Total" en primera columna
@@ -482,7 +572,11 @@ sap.ui.define([
                 } else {
                     const computed = computeTotals(data, headers, props);
                     if (computed) {
-                        XLSX.utils.sheet_add_json(ws, [computed], { header: headers, skipHeader: true, origin: { r: next, c: 0 } });
+                        XLSX.utils.sheet_add_json(ws, [computed], {
+                            header: headers,
+                            skipHeader: true,
+                            origin: { r: next, c: 0 }
+                        });
                     } else {
                         // si no hay GT ni queremos calcular, al menos escribimos el label Total
                         const onlyLabel = ["Total"];
@@ -494,7 +588,7 @@ sap.ui.define([
                 return next + 2;
             };
 
-            // ===== Datasets requeridos =====
+            // ===== Datasets requeridos (pero si alguno viene vacío, NO se corta la export) =====
             const stdtBruto = getRequired("ResumenIngSTDT");
             const stdtPerdida = getRequired("ResumenPerdidaSTDT");
             const stdtNeto = getRequired("ResumenIngNetoSTDT");
@@ -503,20 +597,14 @@ sap.ui.define([
             const tibaPerdida = getRequired("ResumenPerdidaTIBA");
             const tibaNeto = getRequired("ResumenIngNetoTIBA");
 
-            if (!stdtBruto || !stdtPerdida || !stdtNeto ||
-                !tibaBruto || !tibaPerdida || !tibaNeto) {
-                // _ensureData ya mostró el toast correspondiente
-                return;
-            }
+            // ===== Datasets opcionales GrandTotals (mismo nombre + 'GrandTotals'), formateados =====
+            const stdtBrutoGT = getOptionalFormatted("ResumenIngSTDTGrandTotals");
+            const stdtPerdidaGT = getOptionalFormatted("ResumenPerdidaSTDTGrandTotals");
+            const stdtNetoGT = getOptionalFormatted("ResumenIngNetoSTDTGrandTotals");
 
-            // ===== Datasets opcionales GrandTotals (mismo nombre + 'GrandTotals') =====
-            const stdtBrutoGT = getOptional("ResumenIngSTDTGrandTotals");
-            const stdtPerdidaGT = getOptional("ResumenPerdidaSTDTGrandTotals");
-            const stdtNetoGT = getOptional("ResumenIngNetoSTDTGrandTotals");
-
-            const tibaBrutoGT = getOptional("ResumenIngTIBAGrandTotals");
-            const tibaPerdidaGT = getOptional("ResumenPerdidaTIBAGrandTotals");
-            const tibaNetoGT = getOptional("ResumenIngNetoTIBAGrandTotals");
+            const tibaBrutoGT = getOptionalFormatted("ResumenIngTIBAGrandTotals");
+            const tibaPerdidaGT = getOptionalFormatted("ResumenPerdidaTIBAGrandTotals");
+            const tibaNetoGT = getOptionalFormatted("ResumenIngNetoTIBAGrandTotals");
 
             // ===== Workbook =====
             const wb = XLSX.utils.book_new();
@@ -545,6 +633,7 @@ sap.ui.define([
             // ---- Descargar
             XLSX.writeFile(wb, "Export_TODO_STDT_TIBA.xlsx");
         }
+
 
 
 
