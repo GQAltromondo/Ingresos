@@ -239,8 +239,11 @@
 		</VBox>
 		<HBox alignItems="Center" justifyContent="Center" class="sapUiSmallMarginEnd">
 			<Label text="Monto Total del Premio:" class="sapUiSmallMarginEnd" />
-			<Input value="" change="calcularPremios"/>
-		</HBox>
+<Input
+ 
+    value="{premioModel>/Premio}"
+    change="calcularPremios"
+/>		</HBox>
 	</HBox>
 
 </core:FragmentDefinition>

@@ -16,6 +16,7 @@ sap.ui.define([
                 const oView = this.getView()
                 ModelHelper.getModel(oView, "Empresa").setData({ selectedSociety: "" })
 
+                ModelHelper.getModel(oView, "premioModel").setData({ "Premio": "" })
                 const oViewModel = new sap.ui.model.json.JSONModel({
                     fechaDesde: null,
                     fechaHasta: null,
@@ -290,6 +291,7 @@ sap.ui.define([
 
             loadData: async function () {
                 const oView = this.getView();
+               ModelHelper.getModel(oView,"premioModel").setData({"Premio": ""})
                 const oDataModel = this.getOwnerComponent().getModel();
 
                 const oViewModel = oView.getModel("viewModel");
@@ -693,11 +695,28 @@ sap.ui.define([
                     ExportHelper.exportarTodoTB(this.getView());
                 }
             },
-            calcularPremios: function (oEvent) {
+            calcularPremios: function (vSource) {
                 const oView = this.getView();
-                const sRaw = oEvent.getSource().getValue();
 
-                // Normaliza tanto "1.234.567,89" como "15667481.00000"
+                // vSource puede ser:
+                //  - event
+                //  - string/number (valor directo)
+                //  - undefined (lo tomo del modelo premioModel>/Premio)
+                let sRaw;
+
+                if (typeof vSource === "string" || typeof vSource === "number") {
+                    sRaw = String(vSource);
+                } else if (vSource && typeof vSource.getSource === "function") {
+                    // si viene del change, ya está en el modelo; igual tomamos value por compatibilidad
+                    const oSrc = vSource.getSource();
+                    sRaw = (oSrc && typeof oSrc.getValue === "function") ? oSrc.getValue() : undefined;
+                }
+
+                if (sRaw == null || sRaw === "") {
+                    sRaw = oView.getModel("premioModel")?.getProperty("/Premio") || "";
+                }
+
+                // ======== resto de tu lógica tal cual ==========
                 const toNumber = (v) => {
                     if (v == null) return 0;
                     if (typeof v === "number") return isNaN(v) ? 0 : v;
@@ -705,17 +724,14 @@ sap.ui.define([
                     const s = String(v).trim();
                     if (!s) return 0;
 
-                    // Si tiene coma, es formato europeo
                     if (s.includes(",")) {
                         const n = parseFloat(s.replace(/\./g, "").replace(",", "."));
                         return isNaN(n) ? 0 : n;
                     }
 
-                    // Si solo tiene punto decimal (ya formato estándar)
                     const n = parseFloat(s);
                     return isNaN(n) ? 0 : n;
                 };
-
 
                 const premioTotal = toNumber(sRaw);
                 if (!premioTotal) {
@@ -734,23 +750,12 @@ sap.ui.define([
                 const aEsp = Array.isArray(mEsp?.getData?.()) ? mEsp.getData() : (mEsp?.getProperty?.("/")?.results || []);
                 const aAdicEsp = Array.isArray(mAdicEsp?.getData?.()) ? mAdicEsp.getData() : (mAdicEsp?.getProperty?.("/")?.results || []);
 
-                // === Base sólo con CheckPremio === true ===
                 const baseIng = aIng.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
                 const baseTiba = aTiba.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                //const baseIng = aIng.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                //const baseTiba = aTiba.reduce((acc, it) => acc + toNumber(it.RemNeta), 0);
-                const baseEsp = aEsp
-                    .filter(it => it.CalculoPremio === 'X')
-                    .reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
-                const baseAdicEsp = aAdicEsp
-                    .filter(it => it.CalculoPremio === true)
-                    .reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
+                const baseEsp = aEsp.filter(it => it.CalculoPremio === 'X').reduce((acc, it) => acc + toNumber(it.ValorMes), 0);
+                const baseAdicEsp = aAdicEsp.filter(it => it.CalculoPremio === true).reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
 
-                // const baseAdicEsp = aAdicEsp
-                //     .reduce((acc, it) => acc + toNumber(it.RemuMensual), 0);
-
-                const totalRem = baseIng + baseEsp + baseAdicEsp;
-                //  const totalRem = baseIng + baseTiba + baseEsp + baseAdicEsp;
+                const totalRem = baseIng + baseEsp + baseAdicEsp; // (si querés sumar Tiba, sumalo acá)
 
                 if (totalRem <= 0) {
                     sap.m.MessageToast.show("No hay ítems seleccionados con CheckPremio para distribuir.");
@@ -764,29 +769,30 @@ sap.ui.define([
                             const base = toNumber(getBase(it));
                             const porcentaje = base / totalRem;
                             const valor = porcentaje * premioTotal;
-                            it.Premio = Number(valor.toFixed(5)); // número con 5 decimales
+                            it.Premio = Number(valor.toFixed(5));
                         } else {
-                            // Si CalculoPremio no es '' ni 'X', asignar 0
                             it.Premio = 0;
                         }
                     });
                 };
-
 
                 asignarPremio(aIng, it => it.RemNeta);
                 // asignarPremio(aTiba, it => it.RemNeta);
                 asignarPremio(aEsp, it => it.ValorMes);
                 asignarPremio(aAdicEsp, it => it.RemuMensual);
 
-                // Refrescar
                 mIng?.refresh(true);
                 mTiba?.refresh(true);
                 mEsp?.refresh(true);
                 mAdicEsp?.refresh(true);
 
-                this.rebuildAggModels()
-            }
-            ,
+                this.rebuildAggModels();
+            },
+
+            onCheckRecalcularPremio: function () {
+                this.calcularPremios();
+            },
+
             removeLeadingZeros: function (sValue) {
                 if (typeof sValue !== "string" || !sValue.trim()) {
                     return "";
