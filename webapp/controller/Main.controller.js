@@ -255,7 +255,7 @@ sap.ui.define([
 
                     if (errItems.length === 0) {
                         sap.m.MessageToast.show(`Registros guardados: ${okCount}`);
-                        this.loadData()
+                        this.loadData(false)
                         // actualizo snapshot a estado actual (así futuras comparaciones son correctas)
                         const newSnaps = {};
                         for (const src of sources) {
@@ -273,7 +273,7 @@ sap.ui.define([
 
                         // salgo de edición
                         oVM.setProperty("/editable", false);
-                        this.loadData()
+                        this.loadData(false)
                     } else {
                         const detalle = errItems.map(r => `• ${r.item.source} (${r.item.id}) -> ${r.item.entityPath}`).join("\n");
                         sap.m.MessageBox.warning(
@@ -289,9 +289,12 @@ sap.ui.define([
             },
 
 
-            loadData: async function () {
+            loadData: async function (fromRecalcula) {
                 const oView = this.getView();
-               ModelHelper.getModel(oView,"premioModel").setData({"Premio": ""})
+
+                if (!fromRecalcula) {
+                    ModelHelper.getModel(oView, "premioModel").setData({ "Premio": "" })
+                }
                 const oDataModel = this.getOwnerComponent().getModel();
 
                 const oViewModel = oView.getModel("viewModel");
