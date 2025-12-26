@@ -158,6 +158,7 @@ sap.ui.define([
                             textStr(row.Observacion ?? "")
                         ].join("|"),
                         toPayload: (row) => ({
+                            Id: row.Id,
                             Sociedad: sociedad,
                             Nemo: row.Nemo,
                             TipoEquipo: row.TipoEquipo,
@@ -288,13 +289,86 @@ sap.ui.define([
                 }
             },
 
+            loadData: async function (vSource) {
+                const emptySPRow = () => ({
+                    Nemo: "",
+                    TipoEquipo: "",
+                    DescEquipo: "",
+                    RemuMensual: "",
+                    Premio: "",
+                    Observacion: ""
+                });
 
-            loadData: async function (fromRecalcula) {
+                const ensureRows = (arr, targetLen, factory) => {
+                    const a = Array.isArray(arr) ? arr.slice() : [];
+                    while (a.length < targetLen) a.push(factory());
+                    return a.slice(0, targetLen);
+                };
+
+                // ✅ helper: normaliza booleanos típicos (true/false, "X", "true", "1", etc.)
+                const normBool = (v) => {
+                    if (typeof v === "boolean") return v;
+                    if (typeof v === "string") {
+                        const s = v.trim().toLowerCase();
+                        if (s === "x" || s === "true" || s === "1" || s === "si" || s === "sí") return true;
+                        if (s === "" || s === "false" || s === "0" || s === "no") return false;
+                    }
+                    return !!v;
+                };
+
+                // =========================
+                // ✅ SP: siempre 5 registros Id "0001".."0005"
+                // =========================
+                const SP_LEN = 5;
+                const SP_START = 1; // empieza en 0001
+                const pad4 = (n) => String(n).padStart(4, "0"); // 1 => "0001"
+
+                // backend puede traer Id como "0001" o 1 → normalizo a "0001"
+                const normalizeId4 = (v) => {
+                    if (v == null) return null;
+                    const n = Number(String(v).trim());
+                    if (!Number.isFinite(n)) return null;
+                    if (n < SP_START || n >= SP_START + SP_LEN) return null; // 1..5
+                    return pad4(n);
+                };
+
+                const makeEmptySPWithId = (id4) => ({
+                    Id: id4, // "0001".."0005"
+                    ...emptySPRow()
+                });
+
+                // arma pack final ordenado 0001..0005 y ubica lo que venga por Id
+                const buildSPPack = (aSPRaw) => {
+                    const pack = Array.from({ length: SP_LEN }, (_, i) =>
+                        makeEmptySPWithId(pad4(SP_START + i))
+                    );
+
+                    const arr = Array.isArray(aSPRaw) ? aSPRaw : [];
+                    for (const it of arr) {
+                        const id4 = normalizeId4(it?.Id);
+                        if (!id4) continue;
+
+                        const idx = Number(id4) - SP_START; // "0001"->0, "0005"->4
+                        pack[idx] = {
+                            ...pack[idx],
+                            ...it,
+                            Id: id4 // fuerzo formato final
+                        };
+                    }
+
+                    return pack;
+                };
+
                 const oView = this.getView();
+                let fromRecalcula = true;
 
-                if (!fromRecalcula) {
-                    ModelHelper.getModel(oView, "premioModel").setData({ "Premio": "" })
+                if (typeof vSource === "boolean") {
+                    fromRecalcula = vSource;
                 }
+                if (fromRecalcula) {
+                    ModelHelper.getModel(oView, "premioModel").setData({ "Premio": "" });
+                }
+
                 const oDataModel = this.getOwnerComponent().getModel();
 
                 const oViewModel = oView.getModel("viewModel");
@@ -304,7 +378,6 @@ sap.ui.define([
 
                 // Formato fechas para filtro (si tu OData requiere formato ISO)
                 const oDateFormat = sap.ui.core.format.DateFormat.getDateTimeInstance({ pattern: "yyyy-MM-ddTHH:mm:ss" });
-
                 const formatDate = (date) => date ? oDateFormat.format(new Date(date)) : null;
 
                 const aFiltersIngresos = [
@@ -327,7 +400,6 @@ sap.ui.define([
                     aFiltersAutoSP.push(new Filter("Fechausohasta", FilterOperator.LE, sFechaHasta));
                 }
 
-
                 const aFiltersAutoActual = [
                     new Filter("Bukrs", FilterOperator.EQ, sSociety)
                 ];
@@ -336,9 +408,7 @@ sap.ui.define([
                 }
                 if (sFechaHasta) {
                     aFiltersAutoActual.push(new Filter("Fechausohasta", FilterOperator.LE, "9999-12-31"));
-
                 }
-
 
                 const aFiltersEquipAdic = [
                     new Filter("Sociedad", FilterOperator.EQ, sSociety)
@@ -381,39 +451,34 @@ sap.ui.define([
                         });
                     });
 
-
                     const pCuadroTarifSP = new Promise((resolve, reject) => {
                         oDataModel.read("/RemunAdicionalSet", {
                             filters: aFiltersEquipAdic,
-                            success: (oData) => {
-                                if (oData.results && oData.results.length > 0) {
-                                    resolve(oData.results);
-                                } else {
-                                    // si no hay datos, devolver arreglo con payload vacío
-                                    const payloadAdic = {
-
-                                        Nemo: "",
-                                        TipoEquipo: "",
-                                        DescEquipo: "",
-                                        RemuMensual: "",
-                                        Premio: "",
-                                        Observacion: ""
-                                    };
-                                    resolve([payloadAdic]); // lo devolvés como array, igual que results
-                                }
-                            },
+                            success: (oData) => resolve(oData.results || []),
                             error: reject
                         });
                     });
 
-
                     // Esperar todas las promesas
-                    const [aIngresos, aAuto, aSP] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
-                    let totalRemNeta = []
-                    let totalRemNetaAuto = []
-                    let totalAdicSp = []
-                    let totalSTDT = []
-                    let totalTIBA = []
+                    let [aIngresos, aAuto, aSPRaw] = await Promise.all([pIngresos, pCuadroTarifAuto, pCuadroTarifSP]);
+
+                    // ✅ si Remunera == false => ValorMes = 0
+                    aAuto = (aAuto || []).map((it) => {
+                        const bRemunera = normBool(it.Remuneracion);
+                        return {
+                            ...it,
+                            ValorMes: bRemunera ? it.ValorMes : 0
+                        };
+                    });
+
+                    // ✅ SP FINAL: 5 filas 0001..0005, ubicar por Id, completar faltantes
+                    const aSP = buildSPPack(aSPRaw);
+
+                    let totalRemNeta = 0;
+                    let totalRemNetaAuto = 0;
+                    let totalAdicSp = 0;
+                    let totalSTDT = 0;
+                    let totalTIBA = 0;
 
                     if (sSociety === "300") {
                         // Filtramos los que NO sean "TINDBABT"
@@ -421,6 +486,7 @@ sap.ui.define([
 
                         // Filtramos los que SÍ sean "TINDBABT"
                         const aIngresosEquiposTIBA = aIngresos.filter(o => o.Nemo === "TINDBABT");
+
                         ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresosEquipos);
                         ModelHelper.getModel(oView, "IngresosEquiposTIBA").setData(aIngresosEquiposTIBA);
                         ModelHelper.getModel(oView, "EquiposEspeciales").setData(aAuto);
@@ -430,9 +496,10 @@ sap.ui.define([
                         totalTIBA = aIngresosEquiposTIBA.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                         totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                         totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
-                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0)
-                    }
 
+                        // ✅ consistente con sociedad 100: SP suma RemuMensual
+                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.RemuMensual || 0), 0);
+                    }
 
                     if (sSociety === "100") {
                         ModelHelper.getModel(oView, "IngresosEquipos").setData(aIngresos);
@@ -441,9 +508,8 @@ sap.ui.define([
 
                         totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                         totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
-                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.RemuMensual || 0), 0)
+                        totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.RemuMensual || 0), 0);
                     }
-
 
                     // Obtener o crear modelo totales
                     let oTotalesModel = oView.getModel("totales");
@@ -457,11 +523,13 @@ sap.ui.define([
                     oTotalesData.remNetaAdicSp = totalAdicSp;
                     oTotalesData.remNeta = totalRemNeta;
                     oTotalesData.remNetaAuto = totalRemNetaAuto;
+
                     if (sSociety === "100") {
                         oTotalesData.remTotal = totalRemNeta + totalRemNetaAuto + totalAdicSp;
                     } else {
-                        oTotalesData.remTotal = totalRemNeta
+                        oTotalesData.remTotal = totalRemNeta;
                     }
+
                     oTotalesData.remTotalSTDT = totalSTDT;
                     oTotalesData.remTotalTIBA = totalTIBA;
 
@@ -472,11 +540,9 @@ sap.ui.define([
                     console.error(error);
                 } finally {
                     sap.ui.core.BusyIndicator.hide();
-                    this.rebuildAggModels()
+                    this.rebuildAggModels();
                 }
             },
-
-
 
             loadSociety: async function () {
                 const that = this;
@@ -1989,9 +2055,13 @@ sap.ui.define([
             onIconTabSelect: function (oEvent) {
                 const sKey = oEvent.getParameter("key");
                 const oButton = this.byId("btnExportarTodo");
+                const oButtonEditar = this.byId("btnEditar")
+                const oButtonCerrarEdicion = this.byId("btnCerrarEdicion")
 
                 // Mostrar solo si el tab seleccionado es "Resumen"
                 oButton.setVisible(sKey === "resumen");
+                oButtonEditar.setVisible(sKey != "resumen")
+                oButtonCerrarEdicion.setVisible(sKey != "resumen")
             },
 
         });
