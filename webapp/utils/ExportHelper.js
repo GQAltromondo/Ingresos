@@ -147,23 +147,24 @@ sap.ui.define([
 
                 let s = String(raw).trim();
 
-                // 1️⃣ Separar parte entera y decimal del valor original
+                // 👉 cantidad de decimales según el campo
+                const decimals = key === "ValorCf" ? 5 : 2;
+
+                // 1️⃣ Separar parte entera y decimal
                 let intPart = s;
                 let decPart = "";
 
                 if (s.includes(".")) {
                     const parts = s.split(".");
-                    intPart = parts[0].replace(/\./g, ""); // limpiar puntos viejos
+                    intPart = parts[0].replace(/\./g, "");
                     decPart = parts[1] || "";
                 }
 
-                // 2️⃣ FORZAR EXACTAMENTE 2 DECIMALES
-                if (decPart.length === 0) {
-                    decPart = "00";
-                } else if (decPart.length === 1) {
-                    decPart = decPart + "0";
-                } else if (decPart.length > 2) {
-                    decPart = decPart.substring(0, 2); // cortar a 2
+                // 2️⃣ FORZAR cantidad exacta de decimales
+                if (decPart.length < decimals) {
+                    decPart = decPart.padEnd(decimals, "0");
+                } else if (decPart.length > decimals) {
+                    decPart = decPart.substring(0, decimals);
                 }
 
                 // 3️⃣ Formatear miles SOLO en la parte entera
@@ -175,6 +176,7 @@ sap.ui.define([
                 r[key] = formatted;
             }
         }
+
 
         return a; // devolvemos la copia formateada, el modelo queda intacto
     };

@@ -89,7 +89,7 @@
 			</t:Column>
 					<t:Column sortProperty="Premia" filterProperty="Premia">
 				<t:label><Label text="Premia" /></t:label>
-				<t:template><CheckBox selected="{spModel>CalculoPremio}" select="calcularPremios" editable="{viewModel>/editable}"/></t:template>
+				<t:template><CheckBox selected="{spModel>Flagpremia}" select="calcularPremios" editable="{viewModel>/editable}"/></t:template>
 			</t:Column>
 		</t:columns>
 	</t:Table>

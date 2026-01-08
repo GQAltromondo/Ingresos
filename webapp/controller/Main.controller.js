@@ -139,7 +139,7 @@ sap.ui.define([
                             DescEquipo: row.Autom,
                             FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
                             FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
-                            RemuMensual: moneyOut(row.ValorMes),
+                            RemuMensual: row.ValorMes,
                             Premio: moneyOut(row.Premio),
                             Observaciones: row.Observacion ?? row.Observaciones ?? ""
                         })
@@ -167,6 +167,7 @@ sap.ui.define([
                             Fechahasta: toDate(row.Fechahasta) || toDate(Hasta),
                             RemuMensual: moneyOut(row.RemuMensual),
                             Premio: moneyOut(row.Premio),
+                            Flagpremia: row.Flagpremia === true ? "X" : "",
                             Observacion: row.Observacion
                         })
                     }
@@ -288,7 +289,6 @@ sap.ui.define([
                     oVM.setProperty("/busy", false);
                 }
             },
-
             loadData: async function (vSource) {
                 const emptySPRow = () => ({
                     Nemo: "",
@@ -296,7 +296,8 @@ sap.ui.define([
                     DescEquipo: "",
                     RemuMensual: "",
                     Premio: "",
-                    Observacion: ""
+                    Observacion: "",
+                    Flagpremia: ""
                 });
 
                 const ensureRows = (arr, targetLen, factory) => {
@@ -314,6 +315,41 @@ sap.ui.define([
                         if (s === "" || s === "false" || s === "0" || s === "no") return false;
                     }
                     return !!v;
+                };
+
+                // ✅ FIX: parsea bien valores tipo "1233.00" (decimal con punto)
+                // y también "1.233,00" (miles con punto + decimal con coma)
+                const normalizeMoney = (v) => {
+                    if (v === null || v === undefined) return "";
+                    let s = String(v).trim();
+                    if (!s) return "";
+
+                    // Si hay coma, asumimos coma decimal (ES/AR): 1.234,56
+                    if (s.includes(",")) {
+                        s = s.replace(/\./g, "").replace(",", ".");
+                        const n = Number(s);
+                        return Number.isFinite(n) ? n : "";
+                    }
+
+                    // Si hay punto:
+                    const dotCount = (s.match(/\./g) || []).length;
+
+                    // Un solo punto => asumimos decimal (backend): 1233.00
+                    if (dotCount === 1) {
+                        const n = Number(s);
+                        return Number.isFinite(n) ? n : "";
+                    }
+
+                    // Varios puntos => asumimos miles: 1.234.567
+                    if (dotCount > 1) {
+                        s = s.replace(/\./g, "");
+                        const n = Number(s);
+                        return Number.isFinite(n) ? n : "";
+                    }
+
+                    // Sin separadores
+                    const n = Number(s);
+                    return Number.isFinite(n) ? n : "";
                 };
 
                 // =========================
@@ -349,10 +385,15 @@ sap.ui.define([
                         if (!id4) continue;
 
                         const idx = Number(id4) - SP_START; // "0001"->0, "0005"->4
+
                         pack[idx] = {
                             ...pack[idx],
                             ...it,
-                            Id: id4 // fuerzo formato final
+                            Id: id4, // fuerzo formato final
+
+                            // 🔥 FIX: ambos numéricos normalizados
+                            RemuMensual: normalizeMoney(it?.RemuMensual),
+                            Premio: normalizeMoney(it?.Premio)
                         };
                     }
 
@@ -409,6 +450,12 @@ sap.ui.define([
                 if (sFechaHasta) {
                     aFiltersAutoActual.push(new Filter("Fechausohasta", FilterOperator.LE, "9999-12-31"));
                 }
+                if (sFechaDesde) {
+                    aFiltersAutoActual.push(new Filter("Fechaobsdesde", FilterOperator.GE, sFechaDesde));
+                }
+                if (sFechaHasta) {
+                    aFiltersAutoActual.push(new Filter("Fechaobshasta", FilterOperator.LE, sFechaHasta));
+                }
 
                 const aFiltersEquipAdic = [
                     new Filter("Sociedad", FilterOperator.EQ, sSociety)
@@ -454,7 +501,13 @@ sap.ui.define([
                     const pCuadroTarifSP = new Promise((resolve, reject) => {
                         oDataModel.read("/RemunAdicionalSet", {
                             filters: aFiltersEquipAdic,
-                            success: (oData) => resolve(oData.results || []),
+                            success: (oData) => {
+                                const results = (oData.results || []).map(r => ({
+                                    ...r,
+                                    Flagpremia: r.Flagpremia === "X"
+                                }));
+                                resolve(results);
+                            },
                             error: reject
                         });
                     });
@@ -470,6 +523,14 @@ sap.ui.define([
                             ValorMes: bRemunera ? it.ValorMes : 0
                         };
                     });
+                    aIngresos = (aIngresos || []).map(it => ({
+                        ...it,
+
+                        ValorCf: it?.ValorCf !== undefined && it?.ValorCf !== null
+                            ? Number(normalizeMoney(it.ValorCf).toFixed(5))
+                            : ""
+                    }));
+
 
                     // ✅ SP FINAL: 5 filas 0001..0005, ubicar por Id, completar faltantes
                     const aSP = buildSPPack(aSPRaw);
@@ -497,7 +558,6 @@ sap.ui.define([
                         totalRemNeta = aIngresos.reduce((sum, item) => sum + parseFloat(item.RemNeta || 0), 0);
                         totalRemNetaAuto = aAuto.reduce((sum, item) => sum + parseFloat(item.ValorMes || 0), 0);
 
-                        // ✅ consistente con sociedad 100: SP suma RemuMensual
                         totalAdicSp = aSP.reduce((sum, item) => sum + parseFloat(item.RemuMensual || 0), 0);
                     }
 
@@ -833,7 +893,8 @@ sap.ui.define([
 
                 const asignarPremio = (arr, getBase) => {
                     arr.forEach(it => {
-                        const calculo = it?.CalculoPremio ?? '';
+                        const calculo = it?.CalculoPremio === "X" || it?.Flagpremia ? "X" : "";
+
                         if (calculo === 'X' || calculo === true) {
                             const base = toNumber(getBase(it));
                             const porcentaje = base / totalRem;
@@ -934,7 +995,46 @@ sap.ui.define([
                 // 👉 Retornar con coma decimal
                 return sign + intPart + (fracPart ? "," + fracPart : ",00");
             },
+            formatTarifa: function (sValue) {
+                if (sValue === null || sValue === undefined || sValue === "") return "";
 
+                const raw = String(sValue).trim();
+                const sign = raw.startsWith("-") ? "-" : (raw.startsWith("+") ? "" : "");
+                let num = raw.replace(/^[-+]/, "").replace(/\s+/g, "");
+
+                const lastDot = num.lastIndexOf(".");
+                const lastComma = num.lastIndexOf(",");
+                let decSep = null;
+                if (lastDot !== -1 || lastComma !== -1) {
+                    decSep = (lastDot > lastComma) ? "." : ",";
+                }
+
+                let intPart = "";
+                let fracPart = "";
+
+                if (decSep) {
+                    const i = num.lastIndexOf(decSep);
+                    intPart = num.slice(0, i).replace(/[.,\s]/g, "");
+                    fracPart = num.slice(i + 1).replace(/[^\d]/g, "");
+                } else {
+                    intPart = num.replace(/[.,\s]/g, "");
+                }
+
+                if (intPart === "") intPart = "0";
+                if (!/^\d+$/.test(intPart) || (fracPart && !/^\d+$/.test(fracPart))) return "";
+
+                // 👉 Limitar a 2 decimales (redondeando si hace falta)
+                if (fracPart) {
+                    const rounded = Math.round(Number("0." + fracPart) * 100); // redondear a 2 decimales
+                    fracPart = String(rounded).padStart(5, "0");
+                }
+
+                // 👉 Insertar separador de miles con punto
+                intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+                // 👉 Retornar con coma decimal
+                return sign + intPart + (fracPart ? "," + fracPart : ",00");
+            },
             _getMoneyString: function (v) {
                 // normaliza número desde string o number -> number JS
                 const toNumber = (x) => {
