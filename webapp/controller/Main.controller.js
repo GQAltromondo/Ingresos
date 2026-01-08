@@ -139,7 +139,7 @@ sap.ui.define([
                             DescEquipo: row.Autom,
                             FechaDesde: toDate(row.FechaDesde) || toDate(Desde),
                             FechaHasta: toDate(row.FechaHasta) || toDate(Hasta),
-                            RemuMensual: row.ValorMes,
+                            RemuMensual: row.ValorMes === 0 ? "0.00" : row.ValorMes,
                             Premio: moneyOut(row.Premio),
                             Observaciones: row.Observacion ?? row.Observaciones ?? ""
                         })
@@ -297,7 +297,7 @@ sap.ui.define([
                     RemuMensual: "",
                     Premio: "",
                     Observacion: "",
-                    Flagpremia: ""
+                    Flagpremia: false
                 });
 
                 const ensureRows = (arr, targetLen, factory) => {
