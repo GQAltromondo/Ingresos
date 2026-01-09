@@ -173,6 +173,29 @@ sap.ui.define([
                     }
                 ];
 
+                if (String(sociedad) === "300") {
+    sources.push({
+        name: "IngresosSetTIBA",
+        model: this.getView().getModel("IngresosEquiposTIBA"),
+        rootPath: "/",
+        entityPath: "/IngresosSet",
+        getId: (row) => `${textStr(row.Codigoequipo)}|${textStr(row.Nemo)}`,
+        fingerprint: (row) => [
+            dateStr(row.Fechadesde || hoy),
+            dateStr(row.Fechahasta || hoy),
+            textStr(row.Observaciones ?? row.Observacion ?? "")
+        ].join("|"),
+        toPayload: (row) => ({
+            Empresa: sociedad,
+            Nemo: row.Nemo ?? "TRANSENE",
+            Codigoequipo: row.Codigoequipo,
+            Fechadesde: toDate(row.Fechadesde) || hoy,
+            Fechahasta: toDate(row.Fechahasta) || hoy,
+            Observaciones: row.Observaciones ?? row.Observacion ?? ""
+        })
+    });
+}
+
                 // ====== ENTRAR A EDICIÓN: tomar snapshot y salir ======
                 if (!isEditable) {
                     oVM.setProperty("/editable", true);
