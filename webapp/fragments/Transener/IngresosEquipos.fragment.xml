@@ -5,7 +5,7 @@
 	xmlns:u="sap.uxap"
 	xmlns:t="sap.ui.table">
 
-	<t:Table id="EquiposTable" rows="{IngresosEquipos>/}" visibleRowCount="7" selectionMode="None">
+	<t:Table id="EquiposTable" rows="{IngresosEquipos>/}" visibleRowCount="7" selectionMode="None" filter=".onEquiposTableFilter">
 		<t:extension>
 			<Bar design="Header">
 				<contentLeft>

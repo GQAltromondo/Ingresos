@@ -1245,7 +1245,33 @@ const iCurrentYear = new Date().getFullYear();
                 oDialog.close();
             },
 
+            onEquiposTableFilter: function (oEvent) {
+                oEvent.preventDefault();
 
+                var oTable = oEvent.getSource();
+                var oColumn = oEvent.getParameter("column");
+                var sValue = oEvent.getParameter("value");
+
+                oColumn.setFilterValue(sValue);
+                oColumn.setFiltered(!!sValue);
+
+                var aFilters = [];
+                oTable.getColumns().forEach(function (col) {
+                    var sVal = col.getFilterValue();
+                    if (sVal) {
+                        aFilters.push(new sap.ui.model.Filter(
+                            col.getFilterProperty(),
+                            sap.ui.model.FilterOperator.Contains,
+                            sVal
+                        ));
+                    }
+                });
+
+                var oBinding = oTable.getBinding("rows");
+                if (oBinding) {
+                    oBinding.filter(aFilters, sap.ui.model.FilterType.Control);
+                }
+            },
 
             loadNemos: function (society) {
                 const oDataModel = this.getOwnerComponent().getModel();
