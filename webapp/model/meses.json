@@ -1,0 +1,17 @@
+{
+    "meses": [
+      { "key": "0", "text": "Enero" },
+      { "key": "1", "text": "Febrero" },
+      { "key": "2", "text": "Marzo" },
+      { "key": "3", "text": "Abril" },
+      { "key": "4", "text": "Mayo" },
+      { "key": "5", "text": "Junio" },
+      { "key": "6", "text": "Julio" },
+      { "key": "7", "text": "Agosto" },
+      { "key": "8", "text": "Septiembre" },
+      { "key": "9", "text": "Octubre" },
+      { "key": "10", "text": "Noviembre" },
+      { "key": "11", "text": "Diciembre" }
+    ]
+  }
+  

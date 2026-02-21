@@ -8,15 +8,23 @@
     <Panel width="100%">
       <HBox width="100%" justifyContent="SpaceBetween">
         <HBox width="100%" justifyContent="Start" alignItems="End">
-          <VBox class="sapUiSmallMarginEnd">
-            <Label text="Desde"/>
-            <DatePicker value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
-          </VBox>
-          <VBox class="sapUiSmallMarginEnd">
-            <Label text="Hasta"/>
-            <DatePicker value="{viewModel>/fechaHasta}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd" />
-          </VBox>
-          <VBox>
+       
+           <VBox class="sapUiSmallMarginEnd">
+           <Label text="Periodo" showColon="true"/>
+               <ComboBox id="mesComboBox" selectionChange=".onMesChange" items="{ path: 'MesesModel>/meses' }">
+                <core:Item key="{MesesModel>key}" text="{MesesModel>text}" />
+              </ComboBox></VBox>
+          
+            <VBox class="sapUiSmallMarginEnd">
+               <ComboBox
+      id="anioComboBox"
+      selectionChange=".onAnioChange"
+      items="{ path: 'AniosModel>/anios' }"
+      selectedKey="{FiltersModel>/anio}">
+      <core:Item key="{AniosModel>key}" text="{AniosModel>text}" />
+    </ComboBox>
+  </VBox>
+         <VBox>
             <Button text="Buscar" press="loadData"/>
           </VBox>
         </HBox>
@@ -31,11 +39,22 @@
       </HBox>
       <HBox ></HBox>
     </Panel>
-    <HBox justifyContent="End" class="background">
+    <HBox justifyContent="SpaceBetween" class="background">
+   <HBox>
+       <HBox class="sapUiSmallMarginEnd" alignItems="Center">
+            <DatePicker id="dateDesde" value="{viewModel>/fechaDesde}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd"  visible="false"/>
+          </HBox>
+         <HBox class="sapUiSmallMarginEnd" alignItems="Center">           
+            <DatePicker id="dateHasta" value="{viewModel>/fechaHasta}" displayFormat="dd.MM.yyyy" valueFormat="yyyy-MM-dd"  visible="false"/>
+          </HBox>
+    </HBox>
+     <HBox >
       <Button id="btnEditar" text="{= ${viewModel>/editable} ? 'Guardar Cambios' : 'Modo Edición'}" icon="{= ${viewModel>/editable} ? 'sap-icon://save' : 'sap-icon://edit'}" type="Emphasized" press=".onEditSavePress" class="sapUiSmallMarginEnd" visible="true"/>
       <Button id="btnCerrarEdicion" text="Cerrar Edición" icon="sap-icon://request" type="Reject" press=".onEditSavePress" visible="{viewModel>/editable}" class="sapUiSmallMarginEnd"/>
       <Button text="Generar Asientos Previsionales" type="Emphasized" press="onGenerarAsiento" class="sapUiSmallMarginEnd"/>
       <Button id="btnExportarTodo" text="Exportar Todo" type="Emphasized" press="onExportarTodo" class="sapUiSmallMarginEnd"  visible="false" />
+   </HBox>
+   
     </HBox>
     <VBox id="fragmentContainer" />
    

@@ -78,7 +78,7 @@ sap.ui.define([
             { label: "Reactivo", property: "totalReactivo", type: "string" },
             { label: "Total", property: "totalNemo", type: "string" },
             { label: "Premio", property: "totalPremio", type: "string" },
-            { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
+            // { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
         ],
 
         ResumenTIBA: [
@@ -100,7 +100,7 @@ sap.ui.define([
             { label: "Reactivo", property: "totalReactivo", type: "string" },
             { label: "Total", property: "totalNemo", type: "string" },
             { label: "Premio", property: "totalPremio", type: "string" },
-            { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
+            // { label: "Supervision OyM TTII", property: "totalSupervision", type: "string" }
         ],
 
         Totals: [
@@ -129,6 +129,7 @@ sap.ui.define([
         const numericCandidates = [
             "ValorMes", "Premio", "Valor", "Importe", "Total",
             "RemuMensual", "RemBruta", "RemNeta", "ValorCf", "Perdida", "ValorMes",
+            "Magnitud","Tension","TiempoDisp","TiempoIndisp",
             // campos de resúmenes / totales
             "totalTrans", "totalTransf", "totalConexiones",
             "totalReactivo", "totalNemo", "totalPremio", "totalSupervision"

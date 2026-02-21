@@ -42,6 +42,9 @@
                             <form:FormElement label="Equipo">
                                 <Input value="{filterModel>/Tplnr}" placeholder="Ingrese Equipo" />
                             </form:FormElement>
+                              <form:FormElement label="Descripcion">
+                                <Input value="{filterModel>/Descripcion}" placeholder="Ingrese Descripcion" />
+                            </form:FormElement>
                              <form:FormElement label="Id BDE">
                                 <Input value="{filterModel>/Bde}" placeholder="Ingrese Id Bde" />
                             </form:FormElement>

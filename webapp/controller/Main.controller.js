@@ -23,7 +23,20 @@ sap.ui.define([
                     editable: false
                 });
                 this.getView().setModel(oViewModel, "viewModel");
+                  var oMesModel = new sap.ui.model.json.JSONModel();
+                oMesModel.loadData(jQuery.sap.getModulePath("transener.ingresos.model", "/meses.json"));
+                this.getView().setModel(oMesModel, "MesesModel");
+const iCurrentYear = new Date().getFullYear();
+  const aAnios = [];
 
+  for (let y = iCurrentYear; y >= iCurrentYear - 10; y--) {
+    aAnios.push({ key: String(y), text: String(y) });
+  }
+
+  this.getView().setModel(new sap.ui.model.json.JSONModel({ anios: aAnios }), "AniosModel");
+
+  // set default (si querés)
+  this.getView().byId("anioComboBox").setSelectedKey(String(iCurrentYear));
 
                 this.loadSociety()
                 this.getVersion()
@@ -1219,8 +1232,9 @@ sap.ui.define([
                 addContains("Codigoequipo", data?.Tplnr);
                 addContains("Bde", data?.Bde);
                 addContains("IdPagotran", data?.IdPagotran);
-                addContains("Observ", data?.Observ);
-
+                addContains("Observaciones", data?.Observ);
+                addContains("Descripcion",data.Descripcion)
+                  
                 // Tensión
                 addNumEqElseContains("Tension", data?.Tension);
 
@@ -2186,6 +2200,31 @@ sap.ui.define([
                 oButtonEditar.setVisible(sKey != "resumen")
                 oButtonCerrarEdicion.setVisible(sKey != "resumen")
             },
+             _updateRangoFechasFromCombos: function () {
+  const oView = this.getView();
+
+  const sMes = oView.byId("mesComboBox").getSelectedKey();
+  const sAnio = oView.byId("anioComboBox").getSelectedKey();
+
+  const iMes = parseInt(sMes, 10);
+  const iAnio = parseInt(sAnio, 10);
+
+  if (isNaN(iMes) || isNaN(iAnio)) return;
+
+  const oDesde = new Date(iAnio, iMes, 1, 0, 0, 0);
+  const oHasta = new Date(iAnio, iMes + 1, 0, 23, 59, 59);
+
+  oView.byId("dateDesde").setDateValue(oDesde);
+  oView.byId("dateHasta").setDateValue(oHasta);
+},
+
+onMesChange: function () {
+  this._updateRangoFechasFromCombos();
+},
+
+onAnioChange: function () {
+  this._updateRangoFechasFromCombos();
+},
 
         });
     });

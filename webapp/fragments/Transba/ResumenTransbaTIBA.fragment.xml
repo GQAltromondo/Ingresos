@@ -441,17 +441,7 @@
 						</t:template>
 					</t:Column>
 				
-						<t:Column width="150px">
-						<t:label>
-							<Label text="Supervision OyM TTII" textAlign="Center" />
-						</t:label>
-						<t:template>
-							<HBox alignItems="Center" justifyContent="SpaceBetween">
-								<Text text="$" class="sapUiTinyMarginEnd"/>
-								<Text text="{path:'ResumenIngNetoTIBA>totalSupervision',formatter:'.formatCurrency'}" class="boldText"/>
-							</HBox>
-						</t:template>
-					</t:Column>
+					
 				</t:columns>
 			</t:Table>
 			<t:Table id="ResumenIngNetoTIBATotal" rows="{ResumenIngNetoTIBAGrandTotals>/}" columnHeaderVisible="false" visibleRowCount="1" selectionMode="None" class="sapUiSmallMarginEnd">
@@ -533,17 +523,6 @@
 							<HBox alignItems="Center">
 								<Text text="$" class="sapUiTinyMarginEnd"/>
 								<Text text="{path:'ResumenIngNetoTIBAGrandTotals>totalPremio',formatter:'.formatCurrency'}" class="boldText"/>
-							</HBox>
-						</t:template>
-					</t:Column>
-					<t:Column width="150px">
-						<t:label>
-							<Label text="Supervision OyM TTII" textAlign="Center" />
-						</t:label>
-						<t:template>
-							<HBox alignItems="Center" justifyContent="SpaceBetween">
-								<Text text="$" class="sapUiTinyMarginEnd"/>
-								<Text text="{path:'ResumenIngNetoTIBAGrandTotals>totalSupervision',formatter:'.formatCurrency'}" class="boldText"/>
 							</HBox>
 						</t:template>
 					</t:Column>
